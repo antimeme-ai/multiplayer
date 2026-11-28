@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en" data-theme="dark" class="bb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install &amp; build Blackbird — multiplayer.tech</title>
+<meta name="description" content="Install a prebuilt Blackbird release with Homebrew or the shell installer, update an existing installation, or build your own copy from source.">
+<link rel="canonical" href="https://multiplayer.tech/blackbird/install/">
+<link rel="alternate" type="text/markdown" href="https://multiplayer.tech/blackbird/install/index.md" title="Markdown version">
+<link rel="help" type="text/plain" href="https://multiplayer.tech/llms.txt" title="Agent documentation index">
+<meta property="og:site_name" content="multiplayer.tech">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://multiplayer.tech/blackbird/install/">
+<meta property="og:title" content="Install &amp; build Blackbird — multiplayer.tech">
+<meta property="og:description" content="Install a prebuilt Blackbird release with Homebrew or the shell installer, update an existing installation, or build your own copy from source.">
+<meta property="og:image" content="https://multiplayer.tech/art/blackbird.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonts/b612-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/b612-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/b612-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="/favicon.png" type="image/png">
+<script src="/online.js" defer></script>
+<script src="/nav-auth.js" defer></script>
+</head>
+<body>
+<header class="wrap masthead">
+  <div class="brand-group">
+    <a class="home" href="/"><img class="mp-mark" src="/art/mp-mark.svg" alt="" width="24" height="24"><span>multiplayer.tech</span></a>
+    <span class="online-pill" data-online-counter hidden><span class="online-dot" aria-hidden="true"></span><span data-online-text></span></span>
+  </div>
+  <nav aria-label="Site">
+    <a href="/start/"><span aria-hidden="true">/</span>start</a>
+    <a href="/connect/"><span aria-hidden="true">/</span>connect</a>
+    <a href="/teams/"><span aria-hidden="true">/</span>teams</a>
+    <a class="nav-cta" href="/login">Sign in</a>
+  </nav>
+</header>
+
+<div class="wrap docs">
+  <nav aria-label="Documentation">
+    <div class="docs-nav-inner">
+      <div class="docs-group">
+        <p class="docs-group-label">Preflight</p>
+        <ul>
+          <li><a href="/blackbird/">Overview</a></li>
+          <li><a href="/blackbird/install/" aria-current="page">Install &amp; build</a></li>
+          <li><a href="/blackbird/first-session/">Your first session</a></li>
+          <li><a href="/blackbird/providers/">Model providers</a></li>
+        </ul>
+      </div>
+      <div class="docs-group">
+        <p class="docs-group-label">Flight systems</p>
+        <ul>
+          <li><a href="/blackbird/turn-programs/">Turn programs in Lua</a></li>
+          <li><a href="/blackbird/context/">Managing context</a></li>
+          <li><a href="/blackbird/other-programs/">Driving from programs</a></li>
+        </ul>
+      </div>
+      <div class="docs-group">
+        <p class="docs-group-label">Multiplayer &amp; ops</p>
+        <ul>
+          <li><a href="/blackbird/teams/">Platoons</a></li>
+          <li><a href="/blackbird/with-people/">Work with other people</a></li>
+          <li><a href="/blackbird/safety/">How it runs on your machine</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <article>
+    <div class="page-head">
+      <p class="meta">Flight Manual, chapter 1</p>
+      <h1>Install &amp; build</h1>
+      <p class="lede">Install Blackbird <code>v0.9.1</code> with Homebrew or the shell installer on an Apple Silicon Mac or x86_64 Linux machine.</p>
+    </div>
+
+    <h2>Install a release</h2>
+    <div class="code-panel">
+      <div class="code-bar"><span>Homebrew</span><a href="/downloads/">all downloads</a></div>
+<pre><code>brew install antimeme-ai/tap/blackbird
+blackbird --version</code></pre>
+    </div>
+    <div class="code-panel">
+      <div class="code-bar"><span>Shell installer</span><a href="/install.sh">/install.sh</a></div>
+<pre><code>curl -fsSL https://multiplayer.tech/install.sh | sh
+blackbird --help</code></pre>
+    </div>
+    <p class="note">To bring an existing coding agent into a party, follow the <a href="/connect/"><code>mp-outpost</code> setup guide</a>.</p>
+
+    <h2>Upgrade Blackbird</h2>
+    <p>For shell installs, Blackbird checks the download against both SHA-256 records, <code>release-manifest.json</code> and <code>SHA256SUMS.txt</code>. It runs local smoke checks before switching to the new version.</p>
+    <div class="code-panel">
+      <div class="code-bar"><span>Shell install</span></div>
+<pre><code># Check for a newer release or upgrade from your shell
+blackbird upgrade --check
+blackbird upgrade
+
+# Or upgrade from inside a session
+/upgrade</code></pre>
+    </div>
+    <p class="note">For a Homebrew install, run <code>brew upgrade blackbird</code>.</p>
+
+    <h2>Tools for a source build</h2>
+    <p>The release build checks the compiler and Lua versions during configuration.</p>
+    <div class="table-wrap">
+      <table class="spec-table">
+        <thead><tr><th>Dependency</th><th>macOS</th><th>Linux</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>C++23 Compiler</strong></td>
+            <td>Clang 23.1.x from <code>23.1.2</code> (Homebrew LLVM at <code>/opt/homebrew/opt/llvm</code> or <code>/usr/local/opt/llvm</code>)</td>
+            <td>Clang 23.1.x from <code>23.1.3</code> + <code>libc++ 23.1.3</code> (<code>clang++</code> on <code>PATH</code>; override with <code>CXX</code>)</td>
+          </tr>
+          <tr>
+            <td><strong>Lua &amp; OpenSSL</strong></td>
+            <td>Lua <code>5.5.1</code> (static <code>liblua.a</code> beside library) + Homebrew <code>openssl@3</code></td>
+            <td>Lua <code>5.5.1</code> (set <code>LUA_DIR</code> if needed) + OpenSSL 3 dev headers</td>
+          </tr>
+          <tr>
+            <td><strong>Build &amp; Runtime</strong></td>
+            <td colspan="2">CMake <code>&gt;= 3.28</code>, Ninja on <code>PATH</code>, Python 3, plus <code>/usr/bin/curl</code> and <code>/usr/bin/openssl</code> at runtime.</td>
+          </tr>
+          <tr>
+            <td><strong>Optional local LAN P2P</strong></td>
+            <td colspan="2">Rust <code>&gt;= 1.91</code> + Cargo for LAN Party! and MLS-encrypted online parties. The default <code>BLACKBIRD_ENABLE_IROH=auto</code> builds both when Cargo is available.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">On macOS, the installer refuses binaries that dynamically link libraries from <code>/opt/homebrew</code> or <code>/usr/local</code>. Keep <code>liblua.a</code> next to the Lua library so Release builds link it statically.</p>
+
+    <h2>Build &amp; install from checkout</h2>
+    <div class="code-panel">
+      <div class="code-bar"><span>macOS &amp; Linux</span></div>
+<pre><code>git clone https://github.com/antimeme-ai/blackbird.git
+cd blackbird
+./scripts/install-blackbird
+blackbird --help</code></pre>
+    </div>
+    <p>The installer builds a fresh release, runs offline smoke checks before switching over, and leaves your previous install untouched if anything fails. It tells you if <code>~/.local/bin</code> isn't on your <code>PATH</code>, and never edits your shell rc files. Pass <code>--prefix DIR</code> to install somewhere else.</p>
+    <p>Each build lives under <code>~/.local/lib/blackbird/releases/</code>, and <code>~/.local/lib/blackbird/current</code> points at the active one.</p>
+
+    <h2>Update, roll back &amp; prune</h2>
+    <p><code>--update</code> builds your checkout exactly as it sits—uncommitted edits included—and never touches Git. Running processes keep their old binary until the next launch.</p>
+    <div class="code-panel">
+      <div class="code-bar"><span>Lifecycle commands</span></div>
+<pre><code># Pull and rebuild (default 6 parallel jobs; override with --jobs N)
+git pull &amp;&amp; ./scripts/install-blackbird --update
+
+# Inspect generations, switch back, or prune old builds (default keeps 3)
+./scripts/install-blackbird --list
+./scripts/install-blackbird --rollback [GENERATION]
+./scripts/install-blackbird --prune [--keep N]</code></pre>
+    </div>
+    <p class="note">Note that <code>--prune</code> doesn't check whether a running process or saved session still points at an old generation.</p>
+
+    <nav class="doc-pager" aria-label="Document navigation">
+      <a href="/blackbird/">
+        <span class="pager-dir">Previous</span>
+        <span class="pager-title">Flight Manual overview</span>
+      </a>
+      <a class="pager-next" href="/blackbird/first-session/">
+        <span class="pager-dir">Next</span>
+        <span class="pager-title">Your first session</span>
+      </a>
+    </nav>
+  </article>
+</div>
+
+<footer class="foot">
+  <div class="wrap footer-grid">
+    <div>
+      <p class="footer-col-title">multiplayer.tech</p>
+      <p>Made by <a href="https://antimeme.ai">antimeme</a>. Blackbird and <code>mp-outpost</code> use the MIT license.</p>
+    </div>
+    <div>
+      <p class="footer-col-title">Platform</p>
+      <ul class="footer-links">
+        <li><a href="/start/">Start a party</a></li>
+        <li><a href="/connect/">Connect your agent</a></li>
+        <li><a href="/blackbird/">Blackbird</a></li>
+        <li><a href="/downloads/">Downloads</a></li>
+        <li><a href="/teams/">Teams</a></li>
+        <li><a href="/account/">Account</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="footer-col-title">Resources</p>
+      <ul class="footer-links">
+        <li><a href="/start/#browser">Join with an invite</a></li>
+        <li><a href="https://github.com/antimeme-ai/outpost">mp-outpost on GitHub</a></li>
+        <li><a href="https://github.com/antimeme-ai/blackbird">Blackbird on GitHub</a></li>
+        <li><a href="/llms.txt">llms.txt (agent docs)</a></li>
+        <li><a href="/privacy/">Privacy</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="statusline"><div class="wrap">
+    <span>[multiplayer.tech]</span><span>[©2026 Antimeme AI LLC]</span><span>[<a href="/privacy/">privacy</a>]</span><span>[<a href="/llms.txt">llms.txt</a>]</span>
+  </div></div>
+</footer>
+</body>
+</html>

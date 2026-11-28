@@ -1,0 +1,190 @@
+/* The party window: the example party on multiplayer.tech's home page, made real. One vocabulary
+   for the three pages a party is shown on (the encrypted room, the signed-in room, the public
+   guest room). The log is the point: aligned lines of time, who and what, the way a channel
+   reads. Blue is the network, so the topic bar is blue; every other colour is somebody (--pc,
+   one of the twelve palette colours every client shares, or a hex colour they chose)
+   or a state. Uses the tokens in base.css and nothing else. */
+
+.pc-0 { --pc: var(--nick-0); }
+.pc-1 { --pc: var(--nick-1); }
+.pc-2 { --pc: var(--nick-2); }
+.pc-3 { --pc: var(--nick-3); }
+.pc-4 { --pc: var(--nick-4); }
+.pc-5 { --pc: var(--nick-5); }
+.pc-6 { --pc: var(--nick-6); }
+.pc-7 { --pc: var(--nick-7); }
+.pc-8 { --pc: var(--nick-8); }
+.pc-9 { --pc: var(--nick-9); }
+.pc-10 { --pc: var(--nick-10); }
+.pc-11 { --pc: var(--nick-11); }
+
+/* A participant's square, cut like the squares in the mark. Open and dashed means away. */
+.sq { position: relative; top: 1px; display: inline-block; flex: 0 0 auto; width: 12px; height: 12px; background: var(--pc, var(--border-strong)); }
+.sq::after { content: ""; position: absolute; left: 25%; top: 25%; width: 25%; height: 25%; background: rgba(255, 255, 255, 0.62); }
+.sq-open { background: transparent; outline: 1px dashed var(--muted); outline-offset: -1px; }
+.sq-open::after { left: 37.5%; top: 37.5%; background: var(--muted); }
+
+.pw {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "topic topic"
+    "notices notices"
+    "log trust"
+    "log side"
+    "input side";
+  border: 1px solid var(--border-strong);
+  background: var(--panel);
+  font-family: var(--mono);
+  font-size: 13.5px;
+  line-height: 1.55;
+  letter-spacing: -0.035em;
+}
+.pw code { font-family: inherit; letter-spacing: inherit; }
+.pw p { margin: 0; }
+
+.pw-topic { grid-area: topic; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; padding: 7px 14px; background: var(--net); color: var(--on-net-soft); }
+.pw-topic strong { min-width: 0; overflow-wrap: anywhere; font-weight: 700; color: var(--on-net); }
+.pw-topic-text { flex: 1 1 14em; min-width: 0; overflow-wrap: anywhere; color: var(--on-net); }
+.pw-topic-text.is-empty { color: var(--on-net-soft); }
+.pw-topic-end { margin-left: auto; white-space: nowrap; }
+.pw-topic :focus-visible { outline-color: #ffffff; }
+
+.pw-notices { grid-area: notices; }
+.pw-notices > * { margin: 0; padding: 6px 14px; border: 0; border-bottom: 1px solid var(--border); background: transparent; font-size: 12.5px; color: var(--muted); }
+.pw-notices > *::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 9px; background: currentColor; }
+.pw-notices > [data-level="ok"]::before { background: var(--live); }
+.pw-notices > [data-level="warn"] { background: var(--tint-warn); color: var(--warn); }
+.pw-notices > .err, .pw-notices > [data-level="danger"] { background: var(--tint-danger); color: var(--danger); }
+.pw-notices > [role="alert"] { font-weight: 700; }
+
+.pw-trust { grid-area: trust; padding: 11px 14px 12px; border-left: 1px solid var(--border); border-bottom: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+.pw-trust strong { color: var(--text); }
+
+.pw-log {
+  grid-area: log;
+  display: grid;
+  grid-template-columns: max-content fit-content(11.5em) minmax(0, 1fr);
+  column-gap: 12px;
+  align-content: start;
+  min-height: 0;
+  height: 62vh;
+  padding: 8px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.ln {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: 3.2em 8.5em minmax(0, 1fr);
+  grid-template-columns: subgrid;
+  column-gap: 12px;
+  align-items: baseline;
+  padding: 0 14px;
+}
+.ln > * { min-width: 0; padding-block: 3px; }
+.ln-t { color: var(--muted); font-variant-numeric: tabular-nums; }
+/* A name longer than the gutter wraps inside it; a handle is never cut short. */
+.ln-who { overflow-wrap: anywhere; text-align: right; font-weight: 700; color: var(--pc, var(--muted)); }
+.ln-msg { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 18px; padding-left: 12px; border-left: 1px solid var(--border); color: var(--text); }
+.ln-main { flex: 1 1 16em; min-width: 0; }
+.ln-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ln-meta { display: inline-flex; flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: 0 10px; min-width: 0; max-width: 100%; margin-left: auto; font-size: 11.5px; color: var(--muted); }
+.ln-meta:empty { display: none; }
+.ln-meta > * { min-width: 0; overflow-wrap: anywhere; }
+.ln-id { color: var(--text); }
+/* Where every line carries its sender's device, custody and epoch (the encrypted room), the
+   small print goes under the message instead of beside it. */
+.meta-below .ln-msg { display: block; }
+.meta-below .ln-meta { display: flex; justify-content: flex-start; gap: 0 12px; margin: 1px 0 2px; }
+.ln-tag-agent, .ln-tag-mention { color: var(--warn); }
+.ln-sys .ln-who { font-weight: 400; color: var(--muted); }
+.ln-sys .ln-msg { color: var(--muted); }
+.ln-join .ln-who { color: var(--live); }
+.ln-act .ln-who { font-weight: 400; }
+.ln-act .ln-body { font-style: italic; }
+.ln-mention { background: var(--tint-warn); box-shadow: inset 3px 0 0 var(--warn); }
+.tick { color: var(--live); font-weight: 700; margin-left: 0; }
+.tick.pending { color: var(--muted); }
+
+/* An agent's card, posted into the log: the sender's colour down its left edge. */
+.card-post { max-width: 46em; overflow-wrap: anywhere; margin: 2px 0 3px; padding: 7px 11px 8px; border: 1px solid var(--border); border-left: 3px solid var(--pc, var(--border-strong)); background: var(--recess); }
+.card-post .agent-card-head { gap: 2px 14px; margin: 0 0 3px; align-items: baseline; }
+.card-post .agent-card-title { font-size: inherit; }
+.card-post .card-status, .card-post .diff-chip, .card-post .agent-tag, .card-post .file-chip { padding: 0; border: 0; background: transparent; font-size: inherit; }
+.card-post .card-status { color: var(--muted); }
+.card-post .card-status.status-done { color: var(--live); }
+.card-post .card-status.status-working, .card-post .card-status.status-testing { color: var(--warn); }
+.card-post .card-status.status-blocked, .card-post .card-status.status-error { color: var(--danger); }
+.card-post .agent-tag { margin-left: auto; }
+.card-post .agent-files { gap: 1px 16px; margin-top: 5px; color: var(--muted); }
+
+.pw-input { grid-area: input; display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 14px; border-top: 1px solid var(--border); }
+.pw-prompt { color: var(--muted); white-space: nowrap; }
+.pw-field { flex: 1 1 auto; min-width: 0; padding: 7px 0; border: 0; border-radius: 0; background: transparent; color: var(--text); font: inherit; letter-spacing: inherit; }
+.pw-field::placeholder { color: var(--muted); opacity: 1; }
+.pw-field:focus { outline: none; }
+.pw-field:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.pw-input .btn { font-family: var(--sans); letter-spacing: 0; }
+
+.pw-side { grid-area: side; display: flex; flex-direction: column; min-height: 0; overflow-y: auto; border-left: 1px solid var(--border); }
+.pw-sec { padding: 11px 14px 14px; }
+.pw-sec + .pw-sec { border-top: 1px solid var(--border); }
+.pw-sec-end { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+.pw-sec-end form { margin: 0; }
+.pw-h { margin: 0 0 9px; font: inherit; font-weight: 400; color: var(--muted); }
+.pw-h b { font-weight: 400; color: var(--text); }
+.pw-note { margin-top: 9px !important; font-size: 12px; color: var(--muted); }
+.pw-note:empty { display: none; }
+.pw-sec .btn { font-family: var(--sans); letter-spacing: 0; white-space: normal; text-align: left; }
+.btn-danger { border-color: var(--danger); color: var(--danger); }
+.btn-danger:hover { border-color: var(--danger); background: var(--tint-danger); }
+
+.pw-roster { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+.pw-roster li { display: grid; grid-template-columns: 12px minmax(0, 1fr); column-gap: 10px; align-items: baseline; margin: 0; }
+.pw-roster .who-name { font-weight: 700; color: var(--pc, var(--text)); overflow-wrap: anywhere; }
+.pw-roster .who-role, .pw-roster .who-act { grid-column: 2; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.pw-roster .is-away .who-name { font-weight: 400; }
+.pw-roster .pw-link { grid-column: 2; justify-self: start; font-size: 12px; }
+
+/* Choosing your own colour: the twelve palette squares, then "auto". Same as /color. */
+.pw-swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pw-swatch { position: relative; appearance: none; flex: 0 0 auto; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 0; background: var(--pc, var(--border-strong)); cursor: pointer; }
+.pw-swatch::after { content: ""; position: absolute; left: 25%; top: 25%; width: 25%; height: 25%; background: rgba(255, 255, 255, 0.62); }
+.pw-swatch.is-on { outline: 2px solid var(--text); outline-offset: 2px; }
+.pw-swatches .pw-link { margin-left: 2px; font-size: 12px; }
+.pw-swatches .pw-link.is-on { color: var(--text); text-decoration: none; }
+
+.pw-cmd { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.pw-cmd + .pw-cmd { margin-top: 5px; }
+.pw-cmd code { min-width: 0; overflow-wrap: anywhere; color: var(--text); }
+.pw-link { appearance: none; flex: 0 0 auto; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; cursor: pointer; }
+.pw-link:hover { color: var(--text); }
+.pw-link:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* Phones and narrow windows: one column, and each line puts the message under its sender. */
+@media (max-width: 860px) {
+  .pw { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "topic" "notices" "trust" "log" "input" "side"; }
+  .pw-trust, .pw-side { border-left: 0; }
+  .pw-side { overflow: visible; border-top: 1px solid var(--border-strong); }
+  .pw-log { grid-template-columns: max-content minmax(0, 1fr); height: 58vh; height: 58dvh; }
+  .ln { grid-template-columns: 3.2em minmax(0, 1fr); grid-template-columns: subgrid; }
+  .ln-who { text-align: left; }
+  .ln > .ln-t, .ln > .ln-who { padding-bottom: 0; }
+  .ln-msg { grid-column: 1 / -1; padding: 0 0 6px; border-left: 0; }
+  .ln-sys, .ln-act { grid-template-columns: max-content max-content minmax(0, 1fr); }
+  .ln-sys > .ln-t, .ln-sys > .ln-who, .ln-act > .ln-t, .ln-act > .ln-who { padding-bottom: 3px; }
+  .ln-sys .ln-msg, .ln-act .ln-msg { grid-column: auto; padding: 3px 0; }
+  .pw-field { font-size: 16px; }
+  .pw-swatches { gap: 12px; }
+  .pw-swatch { width: 26px; height: 26px; }
+}
+
+/* A wide window: the party fills it like a client, and only the log and the side column scroll. */
+@media (min-width: 861px) and (min-height: 540px) {
+  .shell:has(> .pw:not(.hidden)) { display: flex; flex-direction: column; max-width: 1240px; height: 100vh; height: 100dvh; padding-bottom: 16px; }
+  .shell:has(> .pw:not(.hidden)) > .topbar { flex: 0 0 auto; margin-bottom: 16px; }
+  .shell:has(> .pw:not(.hidden)) > .pw { flex: 1 1 auto; min-height: 0; }
+  .shell:has(> .pw:not(.hidden)) .pw-log { height: auto; }
+}

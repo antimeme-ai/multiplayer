@@ -1,0 +1,5 @@
+Contact: mailto:hiya@antimeme.ai
+Expires: 2027-11-23T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://multiplayer.tech/.well-known/security.txt
+Policy: https://github.com/antimeme-ai/multiplayer/blob/master/SECURITY.md

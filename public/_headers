@@ -1,0 +1,185 @@
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: cross-origin
+  Content-Security-Policy: default-src 'none'; script-src 'self'; connect-src 'self' https://api.multiplayer.tech; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+
+/fonts/*
+  Access-Control-Allow-Origin: *
+
+/install.sh
+  Content-Type: text/plain; charset=utf-8
+  X-Content-Type-Options: nosniff
+  Cache-Control: public, max-age=300
+
+/install-outpost.sh
+  Content-Type: text/plain; charset=utf-8
+  X-Content-Type-Options: nosniff
+  Cache-Control: public, max-age=300
+
+/robots.txt
+  Content-Type: text/plain; charset=utf-8
+  X-Content-Type-Options: nosniff
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300
+
+/sitemap.xml
+  Content-Type: application/xml; charset=utf-8
+  X-Content-Type-Options: nosniff
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300
+
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+  X-Content-Type-Options: nosniff
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300
+
+/llms-full.txt
+  Content-Type: text/plain; charset=utf-8
+  X-Content-Type-Options: nosniff
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300
+
+/mcp.json
+  Content-Type: application/json; charset=utf-8
+  X-Content-Type-Options: nosniff
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300
+
+/openapi.json
+  Content-Type: application/openapi+json; charset=utf-8
+  X-Content-Type-Options: nosniff
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300
+
+/releases.json
+  Content-Type: application/json; charset=utf-8
+  X-Content-Type-Options: nosniff
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300
+
+/test-vectors.json
+  Content-Type: application/json; charset=utf-8
+  X-Content-Type-Options: nosniff
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300
+
+/server.json
+  Content-Type: application/json; charset=utf-8
+  X-Content-Type-Options: nosniff
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300
+
+/*.md
+  Content-Type: text/markdown; charset=utf-8
+  X-Content-Type-Options: nosniff
+  Access-Control-Allow-Origin: *
+  Vary: Accept
+  Cache-Control: public, max-age=300
+
+/*/*.md
+  Content-Type: text/markdown; charset=utf-8
+  X-Content-Type-Options: nosniff
+  Access-Control-Allow-Origin: *
+  Vary: Accept
+  Cache-Control: public, max-age=300
+
+/*/*/*.md
+  Content-Type: text/markdown; charset=utf-8
+  X-Content-Type-Options: nosniff
+  Access-Control-Allow-Origin: *
+  Vary: Accept
+  Cache-Control: public, max-age=300
+
+/.well-known/mcp/server-card.json
+  Content-Type: application/json; charset=utf-8
+  X-Content-Type-Options: nosniff
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300
+
+/.well-known/agent-card.json
+  Content-Type: application/json; charset=utf-8
+  X-Content-Type-Options: nosniff
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300
+
+/.well-known/ai-plugin.json
+  Content-Type: application/json; charset=utf-8
+  X-Content-Type-Options: nosniff
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300
+
+/.well-known/security.txt
+  Content-Type: text/plain; charset=utf-8
+  X-Content-Type-Options: nosniff
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300
+
+/
+  Vary: Accept
+  Link: <https://multiplayer.tech/index.md>; rel="alternate"; type="text/markdown", <https://multiplayer.tech/llms.txt>; rel="describedby"; type="text/plain", <https://multiplayer.tech/openapi.json>; rel="describedby"; type="application/openapi+json", <https://multiplayer.tech/.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json"
+
+/start/
+  Vary: Accept
+  Link: <https://multiplayer.tech/start/index.md>; rel="alternate"; type="text/markdown", <https://multiplayer.tech/llms.txt>; rel="describedby"; type="text/plain", <https://multiplayer.tech/.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json"
+
+/connect/
+  Vary: Accept
+  Link: <https://multiplayer.tech/connect/index.md>; rel="alternate"; type="text/markdown", <https://multiplayer.tech/llms.txt>; rel="describedby"; type="text/plain", <https://multiplayer.tech/.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json"
+
+/downloads/
+  Vary: Accept
+  Link: <https://multiplayer.tech/downloads/index.md>; rel="alternate"; type="text/markdown", <https://multiplayer.tech/releases.json>; rel="alternate"; type="application/json", <https://multiplayer.tech/llms.txt>; rel="describedby"; type="text/plain"
+
+/teams/
+  Vary: Accept
+  Link: <https://multiplayer.tech/teams/index.md>; rel="alternate"; type="text/markdown", <https://multiplayer.tech/llms.txt>; rel="describedby"; type="text/plain", <https://multiplayer.tech/.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json"
+
+/privacy/
+  Vary: Accept
+  Link: <https://multiplayer.tech/privacy/index.md>; rel="alternate"; type="text/markdown", <https://multiplayer.tech/llms.txt>; rel="describedby"; type="text/plain"
+
+/blackbird/
+  Vary: Accept
+  Link: <https://multiplayer.tech/blackbird/index.md>; rel="alternate"; type="text/markdown", <https://multiplayer.tech/llms.txt>; rel="describedby"; type="text/plain", <https://multiplayer.tech/.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json"
+
+/blackbird/install/
+  Vary: Accept
+  Link: <https://multiplayer.tech/blackbird/install/index.md>; rel="alternate"; type="text/markdown", <https://multiplayer.tech/llms.txt>; rel="describedby"; type="text/plain"
+
+/blackbird/first-session/
+  Vary: Accept
+  Link: <https://multiplayer.tech/blackbird/first-session/index.md>; rel="alternate"; type="text/markdown", <https://multiplayer.tech/llms.txt>; rel="describedby"; type="text/plain"
+
+/blackbird/providers/
+  Vary: Accept
+  Link: <https://multiplayer.tech/blackbird/providers/index.md>; rel="alternate"; type="text/markdown", <https://multiplayer.tech/llms.txt>; rel="describedby"; type="text/plain"
+
+/blackbird/turn-programs/
+  Vary: Accept
+  Link: <https://multiplayer.tech/blackbird/turn-programs/index.md>; rel="alternate"; type="text/markdown", <https://multiplayer.tech/llms.txt>; rel="describedby"; type="text/plain"
+
+/blackbird/context/
+  Vary: Accept
+  Link: <https://multiplayer.tech/blackbird/context/index.md>; rel="alternate"; type="text/markdown", <https://multiplayer.tech/llms.txt>; rel="describedby"; type="text/plain"
+
+/blackbird/other-programs/
+  Vary: Accept
+  Link: <https://multiplayer.tech/blackbird/other-programs/index.md>; rel="alternate"; type="text/markdown", <https://multiplayer.tech/llms.txt>; rel="describedby"; type="text/plain"
+
+/blackbird/teams/
+  Vary: Accept
+  Link: <https://multiplayer.tech/blackbird/teams/index.md>; rel="alternate"; type="text/markdown", <https://multiplayer.tech/llms.txt>; rel="describedby"; type="text/plain"
+
+/blackbird/with-people/
+  Vary: Accept
+  Link: <https://multiplayer.tech/blackbird/with-people/index.md>; rel="alternate"; type="text/markdown", <https://multiplayer.tech/llms.txt>; rel="describedby"; type="text/plain"
+
+/blackbird/safety/
+  Vary: Accept
+  Link: <https://multiplayer.tech/blackbird/safety/index.md>; rel="alternate"; type="text/markdown", <https://multiplayer.tech/llms.txt>; rel="describedby"; type="text/plain"

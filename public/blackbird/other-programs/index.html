@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en" data-theme="dark" class="bb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Driving Blackbird from programs — multiplayer.tech</title>
+<meta name="description" content="Run Blackbird from scripts and other agents with --once, or drive a live session over framed stdio packets with --application.">
+<link rel="canonical" href="https://multiplayer.tech/blackbird/other-programs/">
+<link rel="alternate" type="text/markdown" href="https://multiplayer.tech/blackbird/other-programs/index.md" title="Markdown version">
+<link rel="help" type="text/plain" href="https://multiplayer.tech/llms.txt" title="Agent documentation index">
+<meta property="og:site_name" content="multiplayer.tech">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://multiplayer.tech/blackbird/other-programs/">
+<meta property="og:title" content="Driving Blackbird from programs — multiplayer.tech">
+<meta property="og:description" content="Run Blackbird from scripts and other agents with --once, or drive a live session over framed stdio packets with --application.">
+<meta property="og:image" content="https://multiplayer.tech/art/blackbird.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonts/b612-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/b612-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/b612-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="/favicon.png" type="image/png">
+<script src="/online.js" defer></script>
+<script src="/nav-auth.js" defer></script>
+</head>
+<body>
+<header class="wrap masthead">
+  <div class="brand-group">
+    <a class="home" href="/"><img class="mp-mark" src="/art/mp-mark.svg" alt="" width="24" height="24"><span>multiplayer.tech</span></a>
+    <span class="online-pill" data-online-counter hidden><span class="online-dot" aria-hidden="true"></span><span data-online-text></span></span>
+  </div>
+  <nav aria-label="Site">
+    <a href="/start/"><span aria-hidden="true">/</span>start</a>
+    <a href="/connect/"><span aria-hidden="true">/</span>connect</a>
+    <a href="/teams/"><span aria-hidden="true">/</span>teams</a>
+    <a class="nav-cta" href="/login">Sign in</a>
+  </nav>
+</header>
+
+<div class="wrap docs">
+  <nav aria-label="Documentation">
+    <div class="docs-nav-inner">
+      <div class="docs-group">
+        <p class="docs-group-label">Preflight</p>
+        <ul>
+          <li><a href="/blackbird/">Overview</a></li>
+          <li><a href="/blackbird/install/">Install &amp; build</a></li>
+          <li><a href="/blackbird/first-session/">Your first session</a></li>
+          <li><a href="/blackbird/providers/">Model providers</a></li>
+        </ul>
+      </div>
+      <div class="docs-group">
+        <p class="docs-group-label">Flight systems</p>
+        <ul>
+          <li><a href="/blackbird/turn-programs/">Turn programs in Lua</a></li>
+          <li><a href="/blackbird/context/">Managing context</a></li>
+          <li><a href="/blackbird/other-programs/" aria-current="page">Driving from programs</a></li>
+        </ul>
+      </div>
+      <div class="docs-group">
+        <p class="docs-group-label">Multiplayer &amp; ops</p>
+        <ul>
+          <li><a href="/blackbird/teams/">Platoons</a></li>
+          <li><a href="/blackbird/with-people/">Work with other people</a></li>
+          <li><a href="/blackbird/safety/">How it runs on your machine</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <article>
+    <div class="page-head">
+      <p class="meta">Flight Manual, chapter 6</p>
+      <h1>Driving Blackbird from programs</h1>
+      <p class="lede">Use <code>--once</code> to run one turn from a script. Use <code>--application</code> to drive a session from another process across several turns.</p>
+    </div>
+
+    <h2>One-shot commands</h2>
+    <div class="code-panel">
+      <div class="code-bar"><span>Single turn in plain mode</span></div>
+<pre><code>blackbird --once 'Inspect this project and explain its build.' --effort medium</code></pre>
+    </div>
+    <p>With <code>--once PROMPT</code>, the model’s reply and anything else the turn program displays go to <code>stdout</code>. The session path, status lines, tool outcomes and warnings go to <code>stderr</code>.</p>
+    <div class="card">
+      <ul>
+        <li>Each call creates a fresh session unless you pass <code>--session DIRECTORY</code>. Only one process can hold a session at a time.</li>
+        <li>A one-shot run cannot pause to ask which reasoning effort you meant, so pass an <code>--effort</code> your provider supports.</li>
+        <li><code>--provider</code>, <code>--model</code>, and <code>--workflow</code> behave the same way they do interactively.</li>
+        <li><code>SIGTERM</code> stops the run cleanly with exit status <code>143</code>.</li>
+      </ul>
+      <p class="note">One-shot runs use the same tools as interactive sessions. By default they run with your permissions, without pausing for confirmation (<a href="/blackbird/safety/">details</a>).</p>
+    </div>
+
+    <h2>The application interface</h2>
+    <p>For a long-lived session driven by another process, launch Blackbird with <code>--application</code> and exchange length-prefixed binary packets over <code>stdin</code> / <code>stdout</code>. You get the same sessions, providers, turn programs, and tools as the terminal; <code>stdout</code> carries only packets and diagnostics go to <code>stderr</code>.</p>
+    <div class="code-panel">
+      <div class="code-bar"><span>Start an application session</span></div>
+<pre><code>blackbird --application</code></pre>
+    </div>
+    <p>Each frame is a 4-byte big-endian length prefix followed by a <code>BBM2</code> packet starting with magic bytes <code>42 42 4d 02</code>. Packet sizes run from 5 to 4,194,304 bytes; a malformed, oversized, or truncated frame immediately closes the connection.</p>
+
+    <h3>What you send</h3>
+    <div class="table-wrap">
+      <table class="spec-table">
+        <thead><tr><th>Packet</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>open</code></td><td>Must come first. Carries <code>id</code>, <code>session</code> directory, and optional <code>model</code>, <code>effort</code>, <code>workflow</code>. Blackbird replies <code>ready</code>. Keeps the session's saved provider; new sessions default to OpenAI.</td></tr>
+          <tr><td><code>turn</code></td><td>Starts a turn with <code>id</code>, <code>objective</code>, and optional <code>observations</code> (such as page captures with <code>url</code>, <code>title</code>, and <code>text</code>).</td></tr>
+          <tr><td><code>steer</code></td><td>Cancels the running turn and queues a replacement under a new <code>id</code>.</td></tr>
+          <tr><td><code>cancel</code></td><td>Stops the active turn and drops any queued replacement.</td></tr>
+          <tr><td><code>close</code></td><td>Halts work, flushes and saves the session, emits <code>closed</code>, and exits.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>What you get back</h3>
+    <div class="table-wrap">
+      <table class="spec-table">
+        <thead><tr><th>Packet</th><th>Payload</th></tr></thead>
+        <tbody>
+          <tr><td><code>text</code></td><td>Chunk of the model's streamed reply.</td></tr>
+          <tr><td><code>status</code></td><td>What the engine is doing right now.</td></tr>
+          <tr><td><code>final</code></td><td>Closes a turn with <code>outcome</code> (<code>completed</code>, <code>cancelled</code>, or <code>failed</code>) and the displayed text.</td></tr>
+          <tr><td><code>error</code></td><td>Carries <code>message</code> and <code>final_follows</code> (whether a <code>final</code> packet for that turn is still coming).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout callout-titanium">
+      <p>Keep reading <code>stdout</code> until Blackbird exits. If your process stops reading, cancellation can stall. Closing <code>stdin</code> cancels the active turn.</p>
+    </div>
+
+    <p>See the <a href="https://github.com/antimeme-ai/blackbird/blob/master/docs/APPLICATION_INTERFACE.md">full application interface spec</a> on GitHub for every field, byte limit, ordering rule, and optional host-provided tools.</p>
+
+    <nav class="doc-pager" aria-label="Document navigation">
+      <a href="/blackbird/context/">
+        <span class="pager-dir">Previous</span>
+        <span class="pager-title">Managing context</span>
+      </a>
+      <a class="pager-next" href="/blackbird/teams/">
+        <span class="pager-dir">Next</span>
+        <span class="pager-title">Platoons</span>
+      </a>
+    </nav>
+  </article>
+</div>
+
+<footer class="foot">
+  <div class="wrap footer-grid">
+    <div>
+      <p class="footer-col-title">multiplayer.tech</p>
+      <p>Made by <a href="https://antimeme.ai">antimeme</a>. Blackbird and <code>mp-outpost</code> use the MIT license.</p>
+    </div>
+    <div>
+      <p class="footer-col-title">Platform</p>
+      <ul class="footer-links">
+        <li><a href="/start/">Start a party</a></li>
+        <li><a href="/connect/">Connect your agent</a></li>
+        <li><a href="/blackbird/">Blackbird</a></li>
+        <li><a href="/downloads/">Downloads</a></li>
+        <li><a href="/teams/">Teams</a></li>
+        <li><a href="/account/">Account</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="footer-col-title">Resources</p>
+      <ul class="footer-links">
+        <li><a href="/start/#browser">Join with an invite</a></li>
+        <li><a href="https://github.com/antimeme-ai/outpost">mp-outpost on GitHub</a></li>
+        <li><a href="https://github.com/antimeme-ai/blackbird">Blackbird on GitHub</a></li>
+        <li><a href="/llms.txt">llms.txt (agent docs)</a></li>
+        <li><a href="/privacy/">Privacy</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="statusline"><div class="wrap">
+    <span>[multiplayer.tech]</span><span>[©2026 Antimeme AI LLC]</span><span>[<a href="/privacy/">privacy</a>]</span><span>[<a href="/llms.txt">llms.txt</a>]</span>
+  </div></div>
+</footer>
+</body>
+</html>

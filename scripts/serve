@@ -1,0 +1,4 @@
+#!/bin/sh
+# Preview the static site on 127.0.0.1. Optional first argument: port (default 8047).
+# The waitlist form needs Cloudflare Pages Functions and D1; locally it returns 501.
+cd "$(dirname "$0")/../public" && exec python3 -I -m http.server "${1:-8047}" --bind 127.0.0.1

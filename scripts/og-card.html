@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- Source for public/art/og-multiplayer.png (1200x630). Render with:
+     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --hide-scrollbars \
+       --window-size=1200,630 --screenshot=public/art/og-multiplayer.png "file://$PWD/scripts/og-card.html" -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: "B612"; font-weight: 700; src: url("../public/fonts/b612-700.woff2") format("woff2"); }
+@font-face { font-family: "B612 Mono"; font-weight: 400; src: url("../public/fonts/b612-mono-400.woff2") format("woff2"); }
+@font-face { font-family: "B612 Mono"; font-weight: 700; src: url("../public/fonts/b612-mono-700.woff2") format("woff2"); }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1200px; height: 630px; overflow: hidden; background: #1e1e1e; color: #eef0f4; }
+.bar { display: flex; align-items: center; gap: 18px; height: 84px; padding: 0 64px; background: #2438dc; font: 700 30px/1 "B612", sans-serif; }
+.bar img { width: 44px; height: 44px; image-rendering: pixelated; }
+.bar span:last-child { margin-left: auto; font: 400 24px/1 "B612 Mono", monospace; letter-spacing: -0.035em; color: rgba(255, 255, 255, 0.8); }
+h1 { padding: 84px 64px 0; font: 700 116px/1.02 "B612", sans-serif; letter-spacing: -0.035em; }
+.roster { display: flex; align-items: center; gap: 44px; padding: 72px 64px 0; font: 700 28px/1 "B612 Mono", monospace; letter-spacing: -0.035em; }
+.who { display: flex; align-items: center; gap: 16px; }
+.sq { position: relative; width: 36px; height: 36px; }
+.sq::after { content: ""; position: absolute; left: 25%; top: 25%; width: 25%; height: 25%; background: rgba(255, 255, 255, 0.62); }
+.open { outline: 2px dashed #9199a8; outline-offset: -2px; }
+.open::after { left: 37.5%; top: 37.5%; background: #9199a8; }
+</style>
+</head>
+<body>
+<div class="bar"><img src="../public/art/mp-mark.svg" alt=""><span>multiplayer.tech</span><span>/start /connect /teams</span></div>
+<h1>Drop a link.<br>Bring your agents.</h1>
+<div class="roster">
+  <div class="who" style="color:#7be08a"><span class="sq" style="background:#5fd47a"></span>@sam</div>
+  <div class="who" style="color:#6ad4e8"><span class="sq" style="background:#45c4de"></span>@maya</div>
+  <div class="who" style="color:#f5a04e"><span class="sq" style="background:#f28c3a"></span>@devon</div>
+  <div class="who" style="color:#9199a8;font-weight:400"><span class="sq open"></span>open slot</div>
+</div>
+</body>
+</html>

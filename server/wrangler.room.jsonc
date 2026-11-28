@@ -1,0 +1,42 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "multiplayer-room",
+  "main": "src/room_worker.ts",
+  "compatibility_date": "2026-08-22",
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true
+    },
+    "traces": {
+      "enabled": true
+    }
+  },
+  "analytics_engine_datasets": [
+    {
+      "binding": "TELEMETRY",
+      "dataset": "multiplayer_telemetry"
+    }
+  ],
+  // Route `https://room.multiplayer.tech/*` is owned by Terragrunt (CT-silent wildcard AAAA 100::).
+  // Never enable `custom_domain = true`.
+  "services": [
+    {
+      "binding": "API_SVC",
+      "service": "multiplayer-api"
+    },
+    {
+      "binding": "PORTAL_RPC",
+      "service": "multiplayer-api",
+      "entrypoint": "PortalRpc"
+    }
+  ],
+  "vars": {
+    "ALLOWED_ROOM_HOST": "room.multiplayer.tech",
+    "PORTAL_ORIGIN": "https://multiplayer.tech"
+  }
+}

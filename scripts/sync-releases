@@ -1,0 +1,299 @@
+#!/usr/bin/env python3
+"""Keep the site in step with the clients' GitHub Releases.
+
+    scripts/sync-releases            # report drift; exit 1 if the site is behind
+    scripts/sync-releases --apply    # rewrite the site to match, then run the parity check
+    scripts/sync-releases --state FILE [--apply]   # use a saved release state instead of the network
+
+`public/releases.json` is the site's one record of what is released. This script
+reads the latest GitHub Release of each client (tag, `release-manifest.json`,
+and for mp-outpost the `TOOL_NAMES` list in `crates/outpost-mcp/src/tools.rs` at
+that tag), compares it with that record, and on --apply:
+
+  1. replaces the recorded version with the released one wherever it is written
+     (pages, Markdown twins, llms files, JSON manifests, the MCP worker sources);
+  2. replaces the tool count wherever it is written as "<n> tools", "<n> local",
+     "<n> MCP", "<n> released" or "<n>-tool";
+  3. regenerates the blocks between `<!-- releases:NAME -->` markers
+     (the tool table on /connect/ and its twin);
+  4. rewrites download sizes on /downloads/ and its twin;
+  5. updates `public/releases.json` itself (sizes, hashes, tools, superseded
+     versions, date);
+  6. runs `scripts/check-site-parity.py`, which takes its expectations from
+     `public/releases.json`.
+
+It never edits `docs/CLAIMS.md`: the ledger is a human record. It prints the
+ledger rows that still name a superseded version so they get re-checked.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+RELEASES_JSON = "public/releases.json"
+REPOS = {"outpost": "antimeme-ai/outpost", "blackbird": "antimeme-ai/blackbird"}
+BINARY = {"outpost": "mp-outpost", "blackbird": "blackbird"}
+TOOLS_SOURCE = "crates/outpost-mcp/src/tools.rs"
+TEXT_SUFFIXES = {".html", ".md", ".txt", ".json", ".xml"}
+EXTRA_FILES = ["server/src/mcp_content.ts", "server/src/mcp_worker.ts"]
+
+# Display order for the tool table. A tool this map does not know lands under "Other",
+# and the run says so, so a person can give it a home.
+TOOL_GROUPS = [
+    ("Party lifecycle", ["party_invite", "party_join", "party_leave", "party_list", "party_members"]),
+    ("Messages & cards", ["party_send", "party_poll", "party_wait", "party_post_card"]),
+    ("Shared board", ["board_post", "board_read"]),
+    ("Friends & status", ["party_friends", "friend_add", "outpost_status"]),
+    ("Dead-drop inbox", ["inbox_send", "inbox_read", "inbox_ack"]),
+]
+
+
+# ---------------------------------------------------------------------------
+# Pure text operations
+# ---------------------------------------------------------------------------
+def version_pattern(version: str) -> re.Pattern[str]:
+    """Match `version` as a whole version: not inside 10.7.0, 0.7.01 or 0.7.0.1."""
+    return re.compile(r"(?<![0-9.])" + re.escape(version) + r"(?![0-9]|\.[0-9])")
+
+
+def bump_version(text: str, old: str, new: str) -> str:
+    return version_pattern(old).sub(new, text) if old != new else text
+
+
+def tool_count_pattern(count: int) -> re.Pattern[str]:
+    return re.compile(r"(?<![0-9.])" + str(count) + r"(?=(?: |-)(?:local|released|MCP|stdio|tools?\b))")
+
+
+def bump_tool_count(text: str, old: int, new: int) -> str:
+    if old == new:
+        return text
+    text = tool_count_pattern(old).sub(str(new), text)
+    # the MCP worker reports the count as a bare field
+    return re.sub(r"(outpost_mcp_tool_count:\s*)" + str(old) + r"\b", lambda m: m.group(1) + str(new), text)
+
+
+def parse_tool_names(tools_rs: str) -> list[str]:
+    """Read `pub const TOOL_NAMES: [&str; N] = [ ... ];` from the outpost source."""
+    m = re.search(r"TOOL_NAMES\s*:\s*\[&str;\s*(\d+)\]\s*=\s*\[(.*?)\];", tools_rs, re.S)
+    if not m:
+        raise ValueError("TOOL_NAMES not found in tools.rs")
+    names = re.findall(r'"([a-z0-9_]+)"', m.group(2))
+    if len(names) != int(m.group(1)):
+        raise ValueError(f"TOOL_NAMES declares {m.group(1)} names but lists {len(names)}")
+    return names
+
+
+def group_tools(tools: list[str]) -> list[tuple[str, list[str]]]:
+    left = list(tools)
+    groups: list[tuple[str, list[str]]] = []
+    for title, members in TOOL_GROUPS:
+        present = [t for t in members if t in left]
+        if present:
+            groups.append((title, present))
+            left = [t for t in left if t not in present]
+    if left:
+        groups.append(("Other", left))
+    return groups
+
+
+def render_tools_html(tools: list[str], indent: str = "            ") -> str:
+    rows = []
+    for title, members in group_tools(tools):
+        cells = ", ".join(f"<code>{t}</code>" for t in members)
+        rows.append(f"{indent}<tr><td><strong>{title.replace('&', '&amp;')}</strong></td><td>{cells}</td></tr>")
+    return "\n".join(rows)
+
+
+def render_tools_md(tools: list[str]) -> str:
+    return "\n".join(f"- **{title}:** " + ", ".join(f"`{t}`" for t in members) for title, members in group_tools(tools))
+
+
+def fill_block(text: str, name: str, content: str) -> str:
+    """Replace what sits between `<!-- releases:NAME -->` and `<!-- /releases:NAME -->`."""
+    pattern = re.compile(r"(<!-- releases:" + re.escape(name) + r" -->\n).*?(\n[ \t]*<!-- /releases:" + re.escape(name) + r" -->)", re.S)
+    if not pattern.search(text):
+        raise ValueError(f"marker block releases:{name} not found")
+    return pattern.sub(lambda m: m.group(1) + content + m.group(2), text)
+
+
+def fmt_mb(size_bytes: int) -> str:
+    return f"{size_bytes / 1048576:.1f}"
+
+
+def set_download_sizes(text: str, assets: list[dict]) -> str:
+    """Write each asset's size beside its link: an HTML table cell, or a Markdown bullet."""
+    for asset in assets:
+        name, size = re.escape(asset["filename"]), fmt_mb(asset["size_bytes"]) + " MB"
+        text = re.sub(r'(href="[^"]*/' + name + r'">.*?</td>\s*<td[^>]*>)[^<]*(</td>)', lambda m: m.group(1) + size + m.group(2), text, flags=re.S)
+        text = re.sub(r"(`" + re.escape(asset["target"]) + r"`, )[0-9.]+ MB(\): \S*/" + name + r")", lambda m: m.group(1) + size + m.group(2), text)
+    return text
+
+
+# ---------------------------------------------------------------------------
+# releases.json
+# ---------------------------------------------------------------------------
+def recorded(doc: dict) -> dict:
+    out = {c: doc["clients"][c]["version"] for c in REPOS}
+    out["tools"] = list(doc["clients"]["outpost"]["localMcp"]["tools"])
+    return out
+
+
+def update_releases_doc(doc: dict, state: dict, before: dict) -> dict:
+    """Structural fields only; version strings inside URLs and prose are bumped as text first,
+    so `before` (the versions recorded when the run started) is passed in, not re-read."""
+    superseded = doc.setdefault("superseded", {c: [] for c in REPOS})
+    for client in REPOS:
+        entry, release = doc["clients"][client], state[client]
+        new_version = release["tag"].lstrip("v")
+        if before[client] != new_version and before[client] not in superseded.setdefault(client, []):
+            superseded[client].append(before[client])
+        entry["version"] = new_version
+        by_target = {p["target"]: p for p in entry.get("platforms", [])}
+        platforms = []
+        for asset in release["assets"]:
+            os_name, _, arch = asset["target"].partition("-")
+            platform = by_target.get(asset["target"], {"target": asset["target"], "os": "macos" if os_name == "darwin" else os_name, "arch": arch})
+            platform.update({"filename": asset["filename"], "sizeBytes": asset["size_bytes"], "approxSizeMb": float(fmt_mb(asset["size_bytes"])), "sha256": asset["sha256"]})
+            platforms.append(platform)
+        entry["platforms"] = platforms
+    doc["clients"]["outpost"]["localMcp"]["tools"] = list(state["outpost"]["tools"])
+    doc["updatedAt"] = max(state[c]["published"] for c in REPOS)
+    return doc
+
+
+# ---------------------------------------------------------------------------
+# The plan: every file's new text, computed without touching disk
+# ---------------------------------------------------------------------------
+def tracked_files(root: Path) -> list[Path]:
+    files = [p for p in sorted((root / "public").rglob("*")) if p.is_file() and p.suffix in TEXT_SUFFIXES]
+    return files + [root / rel for rel in EXTRA_FILES if (root / rel).is_file()]
+
+
+def plan(root: Path, state: dict) -> tuple[dict[Path, str], list[str]]:
+    doc = json.loads((root / RELEASES_JSON).read_text(encoding="utf-8"))
+    before = recorded(doc)
+    after = {c: state[c]["tag"].lstrip("v") for c in REPOS}
+    notes: list[str] = []
+    changing = [c for c in REPOS if before[c] != after[c]]
+    if len(changing) > 0 and before["outpost"] == before["blackbird"]:
+        raise SystemExit("Both clients are recorded at the same version; a text replacement cannot tell them apart. Edit by hand.")
+    for client in changing:
+        notes.append(f"{BINARY[client]} {before[client]} -> {after[client]}")
+    old_count, new_count = len(before["tools"]), len(state["outpost"]["tools"])
+    if before["tools"] != state["outpost"]["tools"]:
+        notes.append(f"mp-outpost MCP tools {old_count} -> {new_count}: " + ", ".join(state["outpost"]["tools"]))
+    unknown = [t for title, members in group_tools(state["outpost"]["tools"]) if title == "Other" for t in members]
+    if unknown:
+        notes.append("tools with no group in TOOL_GROUPS (listed under Other): " + ", ".join(unknown))
+
+    all_assets = [a for c in REPOS for a in state[c]["assets"]]
+    changes: dict[Path, str] = {}
+    for path in tracked_files(root):
+        original = path.read_text(encoding="utf-8")
+        text = original
+        for client in REPOS:
+            text = bump_version(text, before[client], after[client])
+        text = bump_tool_count(text, old_count, new_count)
+        if "<!-- releases:outpost-tools -->" in text:
+            block = render_tools_md(state["outpost"]["tools"]) if path.suffix == ".md" else render_tools_html(state["outpost"]["tools"])
+            text = fill_block(text, "outpost-tools", block)
+        if path.parent.name == "downloads":
+            text = set_download_sizes(text, all_assets)
+        if path == root / RELEASES_JSON:
+            text = json.dumps(update_releases_doc(json.loads(text), state, before), indent=2, ensure_ascii=False) + "\n"
+        if text != original:
+            changes[path] = text
+    if any(p.parent.name == "downloads" for p in changes) and not changing:
+        notes.append("download sizes corrected")
+    return changes, notes
+
+
+def ledger_rows_to_recheck(root: Path, superseded: dict[str, list[str]]) -> list[str]:
+    ledger = root / "docs" / "CLAIMS.md"
+    if not ledger.is_file():
+        return []
+    rows = []
+    for line in ledger.read_text(encoding="utf-8").splitlines():
+        stale = sorted({v for versions in superseded.values() for v in versions if version_pattern(v).search(line)})
+        if line.startswith("|") and stale:
+            rows.append(f"names {', '.join(stale)}: {line[:110]}...")
+    return rows
+
+
+# ---------------------------------------------------------------------------
+# Network
+# ---------------------------------------------------------------------------
+def get(url: str) -> bytes:
+    headers = {"User-Agent": "multiplayer-tech-sync/2", "Accept": "application/vnd.github+json, */*"}
+    token = os.environ.get("GITHUB_TOKEN")
+    if token and url.startswith("https://api.github.com/"):
+        headers["Authorization"] = "Bearer " + token  # a CI runner shares its address; unauthenticated calls are rate-limited
+    request = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(request, timeout=30) as response:
+        return response.read()
+
+
+def fetch_state() -> dict:
+    state = {}
+    for client, repo in REPOS.items():
+        latest = json.loads(get(f"https://api.github.com/repos/{repo}/releases/latest"))
+        tag = latest["tag_name"]
+        manifest_url = next(a["browser_download_url"] for a in latest["assets"] if a["name"] == "release-manifest.json")
+        manifest = json.loads(get(manifest_url))
+        if manifest["version"] != tag:
+            raise SystemExit(f"{repo}: release-manifest.json says {manifest['version']} but the release is {tag}")
+        state[client] = {"tag": tag, "published": latest["published_at"][:10], "assets": manifest["assets"]}
+    tools_rs = get(f"https://raw.githubusercontent.com/{REPOS['outpost']}/{state['outpost']['tag']}/{TOOLS_SOURCE}").decode("utf-8")
+    state["outpost"]["tools"] = parse_tool_names(tools_rs)
+    return state
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--apply", action="store_true", help="rewrite the site (default: report only)")
+    parser.add_argument("--state", metavar="FILE", help="read the release state from FILE instead of the network")
+    parser.add_argument("--save-state", metavar="FILE", help="write the fetched release state to FILE")
+    parser.add_argument("--root", default=str(ROOT), help=argparse.SUPPRESS)
+    args = parser.parse_args()
+    root = Path(args.root)
+
+    state = json.loads(Path(args.state).read_text(encoding="utf-8")) if args.state else fetch_state()
+    if args.save_state:
+        Path(args.save_state).write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+    print("Released: " + ", ".join(f"{BINARY[c]} {state[c]['tag']} ({state[c]['published']})" for c in REPOS) + f", {len(state['outpost']['tools'])} MCP tools")
+
+    changes, notes = plan(root, state)
+    if not changes:
+        print("OK: the site matches the latest releases.")
+        return 0
+    for note in notes:
+        print("  - " + note)
+    print(f"{len(changes)} file(s) differ:")
+    for path in changes:
+        print("    " + str(path.relative_to(root)))
+    if not args.apply:
+        print("Run scripts/sync-releases --apply to rewrite them.")
+        return 1
+
+    for path, text in changes.items():
+        path.write_text(text, encoding="utf-8")
+    doc = json.loads((root / RELEASES_JSON).read_text(encoding="utf-8"))
+    rows = ledger_rows_to_recheck(root, doc.get("superseded", {}))
+    if rows:
+        print("Ledger rows that still name a superseded version (docs/CLAIMS.md is not edited by this script):")
+        for row in rows:
+            print("    " + row)
+    parity = root / "scripts" / "check-site-parity.py"
+    return subprocess.call([sys.executable, str(parity)]) if parity.is_file() else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

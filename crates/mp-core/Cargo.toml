@@ -1,0 +1,16 @@
+[package]
+name = "mp-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+test-utils = []
+
+[dependencies]
+mp-protocol = { path = "../mp-protocol" }
+
+[dev-dependencies]
+mp-core = { path = ".", features = ["test-utils"] }
+proptest.workspace = true

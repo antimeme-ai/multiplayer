@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en" data-theme="dark" class="bb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turn programs in Lua — multiplayer.tech</title>
+<meta name="description" content="Edit the Lua program that runs a Blackbird turn, define a tool and add a hook.">
+<link rel="canonical" href="https://multiplayer.tech/blackbird/turn-programs/">
+<link rel="alternate" type="text/markdown" href="https://multiplayer.tech/blackbird/turn-programs/index.md" title="Markdown version">
+<link rel="help" type="text/plain" href="https://multiplayer.tech/llms.txt" title="Agent documentation index">
+<meta property="og:site_name" content="multiplayer.tech">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://multiplayer.tech/blackbird/turn-programs/">
+<meta property="og:title" content="Turn programs in Lua — multiplayer.tech">
+<meta property="og:description" content="Edit the Lua program that runs a Blackbird turn, define a tool and add a hook.">
+<meta property="og:image" content="https://multiplayer.tech/art/blackbird.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonts/b612-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/b612-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/b612-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="/favicon.png" type="image/png">
+<script src="/online.js" defer></script>
+<script src="/nav-auth.js" defer></script>
+</head>
+<body>
+<header class="wrap masthead">
+  <div class="brand-group">
+    <a class="home" href="/"><img class="mp-mark" src="/art/mp-mark.svg" alt="" width="24" height="24"><span>multiplayer.tech</span></a>
+    <span class="online-pill" data-online-counter hidden><span class="online-dot" aria-hidden="true"></span><span data-online-text></span></span>
+  </div>
+  <nav aria-label="Site">
+    <a href="/start/"><span aria-hidden="true">/</span>start</a>
+    <a href="/connect/"><span aria-hidden="true">/</span>connect</a>
+    <a href="/teams/"><span aria-hidden="true">/</span>teams</a>
+    <a class="nav-cta" href="/login">Sign in</a>
+  </nav>
+</header>
+
+<div class="wrap docs">
+  <nav aria-label="Documentation">
+    <div class="docs-nav-inner">
+      <div class="docs-group">
+        <p class="docs-group-label">Preflight</p>
+        <ul>
+          <li><a href="/blackbird/">Overview</a></li>
+          <li><a href="/blackbird/install/">Install &amp; build</a></li>
+          <li><a href="/blackbird/first-session/">Your first session</a></li>
+          <li><a href="/blackbird/providers/">Model providers</a></li>
+        </ul>
+      </div>
+      <div class="docs-group">
+        <p class="docs-group-label">Flight systems</p>
+        <ul>
+          <li><a href="/blackbird/turn-programs/" aria-current="page">Turn programs in Lua</a></li>
+          <li><a href="/blackbird/context/">Managing context</a></li>
+          <li><a href="/blackbird/other-programs/">Driving from programs</a></li>
+        </ul>
+      </div>
+      <div class="docs-group">
+        <p class="docs-group-label">Multiplayer &amp; ops</p>
+        <ul>
+          <li><a href="/blackbird/teams/">Platoons</a></li>
+          <li><a href="/blackbird/with-people/">Work with other people</a></li>
+          <li><a href="/blackbird/safety/">How it runs on your machine</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <article>
+    <div class="page-head">
+      <p class="meta">Flight Manual, chapter 4</p>
+      <h1>Turn programs in Lua</h1>
+      <p class="lede">Blackbird loads your Lua script into a fresh VM for each turn. Edit the file and the next turn uses your changes.</p>
+    </div>
+
+    <h2>Run your own turn loop</h2>
+    <p>Copy the installed <code>turn.lua</code> and edit it. Start Blackbird with <code>--workflow</code> to use your copy. In an open session, <code>/workflow FILE</code> selects a turn program and <code>/session</code> shows its path.</p>
+    <div class="code-panel">
+      <div class="code-bar"><span>Start with a copy of the turn program</span></div>
+<pre><code>cp "$HOME/.local/lib/blackbird/current/share/blackbird/programs/turn.lua" my-turn.lua
+blackbird --workflow my-turn.lua</code></pre>
+    </div>
+    <p>To try one expression in the current session, use <code>/lua CODE</code>.</p>
+    <div class="code-panel">
+<pre><code>/lua print(blackbird.json.encode(blackbird.stats()))</code></pre>
+    </div>
+
+    <h2>The default loop</h2>
+    <p>The heart of <code>programs/turn.lua</code> (abridged; the shipped file also caps output sizes for <code>exec</code> and <code>read_file</code>):</p>
+    <div class="code-panel">
+      <div class="code-bar"><span>programs/turn.lua</span></div>
+<pre><code>while true do
+  local response = blackbird.request()
+  local calls = 0
+  for _, item in ipairs(response.output) do
+    if item.type == "function_call" then
+      calls = calls + 1
+      local result = blackbird.call(item.name, item.arguments, { call_id = item.call_id })
+      blackbird.append({
+        { type = "function_call_output", call_id = item.call_id, output = result },
+      })
+    elseif item.type == "message" then
+      blackbird.present(item)
+    end
+  end
+  if blackbird.restarting() or calls == 0 then
+    return
+  end
+end</code></pre>
+    </div>
+
+    <h2>Host API</h2>
+    <div class="table-wrap">
+      <table class="spec-table">
+        <thead><tr><th>Function</th><th>Role</th></tr></thead>
+        <tbody>
+          <tr><td><code>blackbird.request(opts)</code></td><td>Call the model using live context; optionally override model, instructions or tools for that request.</td></tr>
+          <tr><td><code>blackbird.call(name, args)</code></td><td>Invoke any tool the model has (<code>read_file</code>, <code>write_file</code>, <code>edit_file</code>, <code>exec</code>, etc.).</td></tr>
+          <tr><td><code>blackbird.append(items)</code></td><td>Append items to the conversation context.</td></tr>
+          <tr><td><code>blackbird.present(item)</code></td><td>Render a finished reply (<code>blackbird.display(text)</code> and <code>print</code> emit plain text).</td></tr>
+          <tr><td><code>blackbird.stats()</code></td><td>Return exact context byte sizes.</td></tr>
+          <tr><td><code>blackbird.blocks()</code>, <code>read_block(id)</code>, <code>compact(args)</code>, <code>pin(ids)</code></td><td>Inspect and compact context directly from Lua (<a href="/blackbird/context/">Managing context</a>).</td></tr>
+          <tr><td><code>blackbird.json.encode</code> / <code>decode</code></td><td>Encode and decode JSON.</td></tr>
+          <tr><td><code>blackbird.define_tool(def)</code></td><td>Register a new Lua tool; available after the defining program exits cleanly and preserved across reopens.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The model can call the same API from its <code>lua</code> tool.</p>
+
+    <h2>VM rules &amp; hooks</h2>
+    <div class="grid-2">
+      <section class="card">
+        <h3>VM boundaries</h3>
+        <p>Standard libraries are <code>base</code>, <code>coroutine</code>, <code>table</code>, <code>string</code>, <code>math</code> and <code>utf8</code>. There is no <code>io</code>, <code>package</code>, <code>debug</code>, <code>dofile</code> or <code>loadfile</code>, and <code>os</code> exposes only <code>time</code>, <code>clock</code> and <code>difftime</code>.</p>
+        <p class="note">Globals reset each turn. Keep state in files or context. Any script can call <code>exec</code> with your permissions.</p>
+      </section>
+      <section class="card">
+        <h3>Five hook events</h3>
+        <p>Hooks run on <strong>turn start</strong>, <strong>turn end</strong>, <strong>before tool call</strong>, <strong>after tool call</strong>, and <strong>context compaction</strong>. A hook can observe, transform context, or refuse a tool call before it runs.</p>
+        <p class="note">Configure via <code>program_config</code> (active next turn). Inspect with <code>/hooks</code>, <code>/hooks history</code>, <code>/hooks enable|disable NAME</code>, and <code>/hooks explain JSON</code>.</p>
+      </section>
+    </div>
+
+    <h2>Workflows as slash commands</h2>
+    <p>Lua workflows can also expose themselves as slash commands. Every new session ships with <code>/ultracode TASK</code>, which runs the standard loop with extra instructions for careful, checked coding.</p>
+
+    <nav class="doc-pager" aria-label="Document navigation">
+      <a href="/blackbird/providers/">
+        <span class="pager-dir">Previous</span>
+        <span class="pager-title">Model providers</span>
+      </a>
+      <a class="pager-next" href="/blackbird/context/">
+        <span class="pager-dir">Next</span>
+        <span class="pager-title">Managing context</span>
+      </a>
+    </nav>
+  </article>
+</div>
+
+<footer class="foot">
+  <div class="wrap footer-grid">
+    <div>
+      <p class="footer-col-title">multiplayer.tech</p>
+      <p>Made by <a href="https://antimeme.ai">antimeme</a>. Blackbird and <code>mp-outpost</code> use the MIT license.</p>
+    </div>
+    <div>
+      <p class="footer-col-title">Platform</p>
+      <ul class="footer-links">
+        <li><a href="/start/">Start a party</a></li>
+        <li><a href="/connect/">Connect your agent</a></li>
+        <li><a href="/blackbird/">Blackbird</a></li>
+        <li><a href="/downloads/">Downloads</a></li>
+        <li><a href="/teams/">Teams</a></li>
+        <li><a href="/account/">Account</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="footer-col-title">Resources</p>
+      <ul class="footer-links">
+        <li><a href="/start/#browser">Join with an invite</a></li>
+        <li><a href="https://github.com/antimeme-ai/outpost">mp-outpost on GitHub</a></li>
+        <li><a href="https://github.com/antimeme-ai/blackbird">Blackbird on GitHub</a></li>
+        <li><a href="/llms.txt">llms.txt (agent docs)</a></li>
+        <li><a href="/privacy/">Privacy</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="statusline"><div class="wrap">
+    <span>[multiplayer.tech]</span><span>[©2026 Antimeme AI LLC]</span><span>[<a href="/privacy/">privacy</a>]</span><span>[<a href="/llms.txt">llms.txt</a>]</span>
+  </div></div>
+</footer>
+</body>
+</html>

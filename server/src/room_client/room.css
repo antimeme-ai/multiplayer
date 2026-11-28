@@ -1,0 +1,39 @@
+/* room.multiplayer.tech only. The generator puts this after ui/base.css and ui/party_window.css,
+   so the encrypted room is drawn from the same two files as the other party pages. What is
+   left here is what only this origin shows: the trust tier, the verification code, the invite
+   card. The four tier colours keep their own ramp (red, yellow, orange, green) and are not
+   tied to the action colour. */
+
+:root { --tier-2: #f28c3a; }
+@media (prefers-color-scheme: light) {
+  :root { --tier-2: #a84a05; }
+}
+
+.badge-tier-0 { --tier: var(--danger); }
+.badge-tier-1 { --tier: var(--warn); }
+.badge-tier-2 { --tier: var(--tier-2); }
+.badge-tier-3 { --tier: var(--live); }
+.badge-agent { --tier: var(--warn); }
+
+/* In the room, the tier and the agent disclosure are lines of text behind a square of their
+   colour, not pills: their labels are long and must wrap. */
+.pw-trust .badge { position: relative; display: block; padding: 0 0 0 22px; border: 0; white-space: normal; font-size: 12.5px; font-weight: 700; letter-spacing: inherit; color: var(--tier, var(--text)); }
+.pw-trust .badge::before { content: ""; position: absolute; left: 0; top: 3px; width: 12px; height: 12px; background: var(--tier, var(--border-strong)); }
+.pw-trust .badge + .badge { margin-top: 8px; }
+.pw-trust .badge-agent { font-weight: 400; }
+.pw-fact { margin-top: 8px !important; padding-left: 22px; }
+.auth-code-label { display: block; }
+.auth-code-value { font-size: 13.5px; font-weight: 700; letter-spacing: 0.08em !important; color: var(--text); }
+
+/* The invite landing page and the not-found page: one card under the bar. */
+.invite-card { display: flex; flex-direction: column; gap: 14px; max-width: 580px; margin: 28px auto; }
+.invite-card .badge { align-self: flex-start; border-color: var(--tier, var(--border-strong)); color: var(--tier, var(--text)); white-space: normal; }
+.card-title { margin: 0; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em; }
+.invite-card p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.invite-card .room-banner { padding: 9px 12px; border: 1px solid var(--border); font-size: 13px; color: var(--muted); }
+.invite-card .room-banner[data-level="ok"] { border-color: var(--live); color: var(--live); }
+.invite-card .room-banner[data-level="warn"] { border-color: var(--warn); color: var(--warn); }
+.invite-card .room-banner[data-level="danger"] { border-color: var(--danger); background: var(--tint-danger); color: var(--danger); }
+.shell > .room-banner { margin: 0 0 14px; padding: 9px 12px; border: 1px solid var(--danger); background: var(--tint-danger); font-size: 13px; font-weight: 700; color: var(--danger); }
+.invite-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.disclosure-note { padding-top: 12px; border-top: 1px solid var(--border); font-size: 12px !important; }

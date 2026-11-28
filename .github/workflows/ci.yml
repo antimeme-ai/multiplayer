@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  rust-and-workers:
+    name: Rust Protocol/MLS/WASM + All 4 workerd Suites
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          components: clippy
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - name: Rust tests & zero-warning clippy
+        run: |
+          cargo test --workspace
+          cargo clippy --workspace --all-targets -- -D warnings
+          (cd crates/mp-mls-wasm && cargo test)
+      - name: Build mp-wasm & install server deps
+        run: |
+          npm --prefix server ci
+          npm --prefix server run build:wasm
+      - name: TypeScript check & all 4 workerd test suites
+        run: |
+          node server/src/room_client/generate_assets.mjs --check
+          npm --prefix server run typecheck
+          npm --prefix server test
+          npm --prefix server run test:mcp
+          npm --prefix server run test:relay
+          npm --prefix server run test:monitor
+
+  site-and-schemas:
+    name: Validate Site Parity, Public JSON, JSON-LD, Sitemap & security.txt
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Run site parity & release-sync unit tests
+        run: |
+          python3 scripts/check-site-parity.py
+          python3 scripts/test_sync_releases.py
+      - name: Validate all static machine-readable schemas & sitemap
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, re, xml.etree.ElementTree as ET
+
+          for p in [
+              "public/openapi.json", "public/releases.json", "public/test-vectors.json",
+              "public/server.json", "public/mcp.json",
+              "public/.well-known/mcp/server-card.json", "public/.well-known/agent-card.json",
+              "public/.well-known/ai-plugin.json",
+          ]:
+              json.loads(pathlib.Path(p).read_text(encoding="utf-8"))
+
+          for hp in ["public/index.html", "public/downloads/index.html", "public/teams/index.html", "public/blackbird/index.html"]:
+              txt = pathlib.Path(hp).read_text(encoding="utf-8")
+              m = re.search(r'<script type="application/ld\+json">\s*(.*?)\s*</script>', txt, re.S)
+              assert m, f"Missing JSON-LD in {hp}"
+              json.loads(m.group(1))
+
+          sec = pathlib.Path("public/.well-known/security.txt").read_text(encoding="utf-8")
+          assert "Contact:" in sec and "Expires:" in sec and "Canonical:" in sec
+
+          tree = ET.parse("public/sitemap.xml")
+          ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+          urls = [el.text for el in tree.findall(".//sm:loc", ns)]
+          assert len(urls) >= 41, f"expected >=41 sitemap urls, got {len(urls)}"
+          for u in urls:
+              rel = u.removeprefix("https://multiplayer.tech/")
+              target = pathlib.Path("public") / (rel + "index.html" if (rel == "" or rel.endswith("/")) else rel)
+              assert target.is_file(), f"MISSING sitemap target: {u} -> {target}"
+
+          print(f"ALL SITE SCHEMAS & {len(urls)} SITEMAP URLS VALID!")
+          PY

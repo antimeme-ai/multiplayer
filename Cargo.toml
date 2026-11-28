@@ -1,0 +1,29 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/mp-protocol",
+    "crates/mp-core",
+    "crates/mp-wasm",
+    "crates/mp-mls",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[workspace.dependencies]
+base64 = "0.22"
+blake3 = { version = "1.8", default-features = false }
+ciborium = "0.2"
+ed25519-dalek = { version = "2.1", default-features = false, features = ["std", "zeroize"] }
+proptest = "1.6"
+sha2 = "0.10"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

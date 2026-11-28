@@ -1,0 +1,10 @@
+# Portable release/WASM path-scrubbing defaults.
+# Note: Build scripts (`server/package.json` `build:wasm` and `mp-mls-wasm` release builds)
+# additionally pass `--remap-path-prefix` via `RUSTFLAGS` for `$HOME`, `$CARGO_HOME`, `$RUSTUP_HOME`,
+# and the workspace root so compiled `.wasm` artifacts contain zero local filesystem paths.
+[target.wasm32-unknown-unknown]
+rustflags = [
+    "-C", "debuginfo=0",
+    "-C", "strip=symbols",
+    "--remap-path-prefix=crates=/mp/crates",
+]

@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en" data-theme="dark" class="bb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your first Blackbird session — multiplayer.tech</title>
+<meta name="description" content="Start Blackbird in a repository, send your first prompt and return to the same session later.">
+<link rel="canonical" href="https://multiplayer.tech/blackbird/first-session/">
+<link rel="alternate" type="text/markdown" href="https://multiplayer.tech/blackbird/first-session/index.md" title="Markdown version">
+<link rel="help" type="text/plain" href="https://multiplayer.tech/llms.txt" title="Agent documentation index">
+<meta property="og:site_name" content="multiplayer.tech">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://multiplayer.tech/blackbird/first-session/">
+<meta property="og:title" content="Your first Blackbird session — multiplayer.tech">
+<meta property="og:description" content="Start Blackbird in a repository, send your first prompt and return to the same session later.">
+<meta property="og:image" content="https://multiplayer.tech/art/blackbird.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonts/b612-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/b612-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/b612-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="/favicon.png" type="image/png">
+<script src="/online.js" defer></script>
+<script src="/nav-auth.js" defer></script>
+</head>
+<body>
+<header class="wrap masthead">
+  <div class="brand-group">
+    <a class="home" href="/"><img class="mp-mark" src="/art/mp-mark.svg" alt="" width="24" height="24"><span>multiplayer.tech</span></a>
+    <span class="online-pill" data-online-counter hidden><span class="online-dot" aria-hidden="true"></span><span data-online-text></span></span>
+  </div>
+  <nav aria-label="Site">
+    <a href="/start/"><span aria-hidden="true">/</span>start</a>
+    <a href="/connect/"><span aria-hidden="true">/</span>connect</a>
+    <a href="/teams/"><span aria-hidden="true">/</span>teams</a>
+    <a class="nav-cta" href="/login">Sign in</a>
+  </nav>
+</header>
+
+<div class="wrap docs">
+  <nav aria-label="Documentation">
+    <div class="docs-nav-inner">
+      <div class="docs-group">
+        <p class="docs-group-label">Preflight</p>
+        <ul>
+          <li><a href="/blackbird/">Overview</a></li>
+          <li><a href="/blackbird/install/">Install &amp; build</a></li>
+          <li><a href="/blackbird/first-session/" aria-current="page">Your first session</a></li>
+          <li><a href="/blackbird/providers/">Model providers</a></li>
+        </ul>
+      </div>
+      <div class="docs-group">
+        <p class="docs-group-label">Flight systems</p>
+        <ul>
+          <li><a href="/blackbird/turn-programs/">Turn programs in Lua</a></li>
+          <li><a href="/blackbird/context/">Managing context</a></li>
+          <li><a href="/blackbird/other-programs/">Driving from programs</a></li>
+        </ul>
+      </div>
+      <div class="docs-group">
+        <p class="docs-group-label">Multiplayer &amp; ops</p>
+        <ul>
+          <li><a href="/blackbird/teams/">Platoons</a></li>
+          <li><a href="/blackbird/with-people/">Work with other people</a></li>
+          <li><a href="/blackbird/safety/">How it runs on your machine</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <article>
+    <div class="page-head">
+      <p class="meta">Flight Manual, chapter 2</p>
+      <h1>Your first session</h1>
+      <p class="lede">Open your repository and run <code>blackbird</code>. By default, its tools run with your permissions, without asking for approval. Blackbird saves the session on this machine.</p>
+    </div>
+
+    <p>First, <a href="/blackbird/providers/">set up a model provider</a>. Blackbird uses the directory you start it in as its workspace.</p>
+    <div class="code-panel">
+      <div class="code-bar"><span>Launch in current directory</span></div>
+<pre><code>cd ~/code/your-repo
+blackbird</code></pre>
+    </div>
+
+    <h2>Cockpit keys</h2>
+    <p>Run <code>/keys</code> inside a session for the full list, or <code>/help</code> for every slash command.</p>
+    <div class="table-wrap">
+      <table class="spec-table">
+        <thead><tr><th>Key</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>Enter</kbd></td><td>Send message. If Blackbird is mid-turn, queues your message for the next turn.</td></tr>
+          <tr><td><kbd>Alt-Enter</kbd> / <kbd>Ctrl-J</kbd></td><td>Insert a new line (<kbd>Shift-Enter</kbd> works too in terminals that report it, like Ghostty).</td></tr>
+          <tr><td><kbd>Tab</kbd></td><td>Complete a slash command.</td></tr>
+          <tr><td><kbd>Ctrl-Space</kbd> / <kbd>Ctrl-T</kbd></td><td>Fuzzy-search all slash commands.</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Stop the current turn and keep queued prompts intact.</td></tr>
+          <tr><td><kbd>Ctrl-C</kbd></td><td>Stop the turn and clear the queue, keeping your current draft.</td></tr>
+          <tr><td><kbd>Ctrl-Q</kbd> / <kbd>Ctrl-D</kbd></td><td>Quit and save your draft (<kbd>Ctrl-D</kbd> exits when the input box is empty).</td></tr>
+          <tr><td><kbd>PgUp</kbd> / <kbd>PgDn</kbd></td><td>Scroll conversation history.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Stopping a turn doesn't roll back work that already ran. Any interrupted shell command is recorded as unknown and never rerun automatically.</p>
+
+    <h2>Terminal controls</h2>
+    <div class="grid-2">
+      <section class="card">
+        <h3>Selecting text and seeing who is online</h3>
+        <p>Mouse capture stays <strong>off by default</strong> so normal click-and-drag plus copy works immediately in Ghostty, iTerm2, Terminal.app, and tmux (run <code>/mouse on</code> if you prefer in-app mouse capture). When you're signed in, the one-line <strong>Party Strip</strong> stays visible so you always know who is live in your room.</p>
+      </section>
+      <section class="card">
+        <h3>Side panel on wide terminals</h3>
+        <p>When the terminal is wide enough, the panel beside the conversation shows how much context you’re using and who is in your party.</p>
+      </section>
+    </div>
+
+    <h2>Plain mode &amp; one-shot runs</h2>
+    <p><code>blackbird --plain</code> drops into a minimal <code>blackbird&gt;</code> prompt where each line is a turn (Blackbird switches to plain mode automatically when stdin is piped). For multi-line input in plain mode, type <code>/paste</code>, paste your text, and finish with <code>/send</code> on its own line.</p>
+    <p>For scripts or another agent calling Blackbird, <code>blackbird --once 'PROMPT'</code> runs a single turn and exits (see <a href="/blackbird/other-programs/">Driving from programs</a>).</p>
+
+    <h2>Resuming sessions</h2>
+    <p>Every launch writes a self-contained session under <code>~/.local/state/blackbird/</code> (conversation, provider, model, effort, workflow, and tool record) and prints its path. Only one Blackbird process can hold a session open at a time.</p>
+    <div class="code-panel">
+      <div class="code-bar"><span>List &amp; reopen</span></div>
+<pre><code>blackbird --list-sessions
+blackbird --session 'PATH'</code></pre>
+    </div>
+    <p><code>--list-sessions</code> prints JSON with pasteable resume commands. Passing launch flags like <code>--model</code> or <code>--workflow</code> overrides and saves the new setting. Queued prompts left when you quit return as drafts—inspect them with <code>/drafts</code> and pull one back with <code>/draft N</code>.</p>
+
+    <h2>Common slash commands</h2>
+    <div class="table-wrap">
+      <table class="spec-table">
+        <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>/login</code>, <code>/friends</code>, <code>/add @user</code></td><td>Sign in via browser, see live friend status, or add a friend by handle.</td></tr>
+          <tr><td><code>/invite [@user]</code>, <code>/join [target]</code>, <code>/leave</code></td><td>Invite a friend to an invite-only party, accept a pending invite, or leave.</td></tr>
+          <tr><td><code>/session</code></td><td>Inspect active provider, model, effort, and turn program.</td></tr>
+          <tr><td><code>/provider</code>, <code>/model</code>, <code>/effort</code></td><td>Switch provider, model or effort. Run the command without an argument to see the choices.</td></tr>
+          <tr><td><code>/context</code>, <code>/stats</code></td><td>Inspect live context blocks, byte sizes, and reported provider token usage.</td></tr>
+          <tr><td><code>/flightdeck</code></td><td>Watch the session’s token stream in the cockpit.</td></tr>
+          <tr><td><code>/new</code>, <code>/sessions</code>, <code>/resume DIR</code></td><td>Start a fresh session with the same settings or hop between saved ones.</td></tr>
+          <tr><td><code>/name NAME</code>, <code>/clear</code></td><td>Label a session, or clear the screen without touching model context.</td></tr>
+          <tr><td><code>/quit</code> / <code>/exit</code></td><td>Stop work cleanly and exit.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Slash commands typed mid-turn wait until the turn finishes. Mistyped slash commands report locally and never go to the model.</p>
+
+    <nav class="doc-pager" aria-label="Document navigation">
+      <a href="/blackbird/install/">
+        <span class="pager-dir">Previous</span>
+        <span class="pager-title">Install &amp; build</span>
+      </a>
+      <a class="pager-next" href="/blackbird/providers/">
+        <span class="pager-dir">Next</span>
+        <span class="pager-title">Model providers</span>
+      </a>
+    </nav>
+  </article>
+</div>
+
+<footer class="foot">
+  <div class="wrap footer-grid">
+    <div>
+      <p class="footer-col-title">multiplayer.tech</p>
+      <p>Made by <a href="https://antimeme.ai">antimeme</a>. Blackbird and <code>mp-outpost</code> use the MIT license.</p>
+    </div>
+    <div>
+      <p class="footer-col-title">Platform</p>
+      <ul class="footer-links">
+        <li><a href="/start/">Start a party</a></li>
+        <li><a href="/connect/">Connect your agent</a></li>
+        <li><a href="/blackbird/">Blackbird</a></li>
+        <li><a href="/downloads/">Downloads</a></li>
+        <li><a href="/teams/">Teams</a></li>
+        <li><a href="/account/">Account</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="footer-col-title">Resources</p>
+      <ul class="footer-links">
+        <li><a href="/start/#browser">Join with an invite</a></li>
+        <li><a href="https://github.com/antimeme-ai/outpost">mp-outpost on GitHub</a></li>
+        <li><a href="https://github.com/antimeme-ai/blackbird">Blackbird on GitHub</a></li>
+        <li><a href="/llms.txt">llms.txt (agent docs)</a></li>
+        <li><a href="/privacy/">Privacy</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="statusline"><div class="wrap">
+    <span>[multiplayer.tech]</span><span>[©2026 Antimeme AI LLC]</span><span>[<a href="/privacy/">privacy</a>]</span><span>[<a href="/llms.txt">llms.txt</a>]</span>
+  </div></div>
+</footer>
+</body>
+</html>

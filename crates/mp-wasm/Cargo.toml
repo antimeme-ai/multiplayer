@@ -1,0 +1,27 @@
+[package]
+name = "mp-wasm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+mp-core = { path = "../mp-core" }
+mp-mls = { path = "../mp-mls" }
+mp-protocol = { path = "../mp-protocol" }
+openmls = "=0.9.2"
+openmls_traits = "=0.6.0"
+tls_codec = { version = "0.5", features = ["std"] }
+zeroize = "1.9"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+getrandom = { version = "0.4", features = ["wasm_js"] }
+getrandom_02 = { package = "getrandom", version = "0.2", features = ["custom"] }
+openmls = { version = "=0.9.2", features = ["js"] }
+
+[dev-dependencies]
+base64.workspace = true
+blake3.workspace = true
+ed25519-dalek.workspace = true

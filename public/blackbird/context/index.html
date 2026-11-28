@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en" data-theme="dark" class="bb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Managing context — multiplayer.tech</title>
+<meta name="description" content="Trim, summarize, pin and restore what the model sees in Blackbird, without losing the originals.">
+<link rel="canonical" href="https://multiplayer.tech/blackbird/context/">
+<link rel="alternate" type="text/markdown" href="https://multiplayer.tech/blackbird/context/index.md" title="Markdown version">
+<link rel="help" type="text/plain" href="https://multiplayer.tech/llms.txt" title="Agent documentation index">
+<meta property="og:site_name" content="multiplayer.tech">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://multiplayer.tech/blackbird/context/">
+<meta property="og:title" content="Managing context — multiplayer.tech">
+<meta property="og:description" content="Trim, summarize, pin and restore what the model sees in Blackbird, without losing the originals.">
+<meta property="og:image" content="https://multiplayer.tech/art/blackbird.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonts/b612-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/b612-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/b612-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="/favicon.png" type="image/png">
+<script src="/online.js" defer></script>
+<script src="/nav-auth.js" defer></script>
+</head>
+<body>
+<header class="wrap masthead">
+  <div class="brand-group">
+    <a class="home" href="/"><img class="mp-mark" src="/art/mp-mark.svg" alt="" width="24" height="24"><span>multiplayer.tech</span></a>
+    <span class="online-pill" data-online-counter hidden><span class="online-dot" aria-hidden="true"></span><span data-online-text></span></span>
+  </div>
+  <nav aria-label="Site">
+    <a href="/start/"><span aria-hidden="true">/</span>start</a>
+    <a href="/connect/"><span aria-hidden="true">/</span>connect</a>
+    <a href="/teams/"><span aria-hidden="true">/</span>teams</a>
+    <a class="nav-cta" href="/login">Sign in</a>
+  </nav>
+</header>
+
+<div class="wrap docs">
+  <nav aria-label="Documentation">
+    <div class="docs-nav-inner">
+      <div class="docs-group">
+        <p class="docs-group-label">Preflight</p>
+        <ul>
+          <li><a href="/blackbird/">Overview</a></li>
+          <li><a href="/blackbird/install/">Install &amp; build</a></li>
+          <li><a href="/blackbird/first-session/">Your first session</a></li>
+          <li><a href="/blackbird/providers/">Model providers</a></li>
+        </ul>
+      </div>
+      <div class="docs-group">
+        <p class="docs-group-label">Flight systems</p>
+        <ul>
+          <li><a href="/blackbird/turn-programs/">Turn programs in Lua</a></li>
+          <li><a href="/blackbird/context/" aria-current="page">Managing context</a></li>
+          <li><a href="/blackbird/other-programs/">Driving from programs</a></li>
+        </ul>
+      </div>
+      <div class="docs-group">
+        <p class="docs-group-label">Multiplayer &amp; ops</p>
+        <ul>
+          <li><a href="/blackbird/teams/">Platoons</a></li>
+          <li><a href="/blackbird/with-people/">Work with other people</a></li>
+          <li><a href="/blackbird/safety/">How it runs on your machine</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <article>
+    <div class="page-head">
+      <p class="meta">Flight Manual, chapter 5</p>
+      <h1>Managing context</h1>
+      <p class="lede">You or the model can shorten what Blackbird sends to your provider. The original blocks stay on your machine, so you can restore them later.</p>
+    </div>
+
+    <p>Blackbird sends the current view with each request. That view consists of numbered blocks of instructions, messages, tool calls and results.</p>
+
+    <h2>Operations on blocks</h2>
+    <div class="table-wrap">
+      <table class="spec-table">
+        <thead><tr><th>Operation</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Summarize</strong></td><td>Swaps a run of blocks for one short note. The originals move to the archive intact.</td></tr>
+          <tr><td><strong>Drop</strong></td><td>Removes blocks from the live view and moves them to the archive.</td></tr>
+          <tr><td><strong>Restore</strong></td><td>Brings archived blocks back into the live view byte-for-byte as they were.</td></tr>
+          <tr><td><strong>Pin / Unpin</strong></td><td>Protects a block from being dropped or summarized; unpin lets it go again.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Drop and summarize always leave instructions, pinned blocks, and unfinished tool calls untouched.</p>
+
+    <div class="callout callout-titanium">
+      <p>A drop or summary normally waits while the provider's prompt cache is warm, then lands when the cache goes cold, when you switch providers, when context overflows, or at the end of the turn. Pass <code>"apply": "now"</code> to apply it before the next request.</p>
+    </div>
+
+    <p>A summary is only text somebody wrote—usually the model—and nothing checks that it kept what mattered. That is why the originals stay archived on disk. If a summary lost a detail, restore the block.</p>
+
+    <h2>From the model and from Lua</h2>
+    <div class="grid-2">
+      <section class="card">
+        <h3>Model tools</h3>
+        <p>The model gets three built-in tools: <code>context_list</code> shows blocks with IDs, sizes, and previews; <code>context_compact</code> summarizes, drops, restores, pins, and unpins; <code>context_read</code> reads a block's original content up to 65,536 bytes at a time.</p>
+      </section>
+      <section class="card">
+        <h3>Turn program API</h3>
+        <p>A turn program can set its own compaction rules with <code>blackbird.blocks()</code>, <code>blackbird.compact(args)</code>, <code>blackbird.read_block(id)</code> and <code>blackbird.pin(ids)</code>.</p>
+      </section>
+    </div>
+
+    <h2>Manual commands</h2>
+    <div class="table-wrap">
+      <table class="spec-table">
+        <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>/context</code></td><td>Lists live blocks. In plain mode, prints JSON.</td></tr>
+          <tr><td><code>/originals</code></td><td>Lists both live and archived blocks.</td></tr>
+          <tr><td><code>/inspect {"id": 12}</code></td><td>Shows a block's original archived or live content.</td></tr>
+          <tr><td><code>/compact JSON</code></td><td>Runs the same compaction operation as the model tool.</td></tr>
+          <tr><td><code>/restore ID</code></td><td>Brings back one archived block by ID.</td></tr>
+          <tr><td><code>/stats</code></td><td>Shows exact context byte size and provider-reported token usage.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="code-panel">
+      <div class="code-bar"><span>Compaction examples</span></div>
+<pre><code>/compact {"op": "drop", "ids": [12, 13]}
+/compact {"op": "summarize", "from": 4, "to": 9, "summary": "Settled wire format and migrated tests."}</code></pre>
+    </div>
+
+    <h2>Context workbench</h2>
+    <p>Inside the conversation view, <code>/workbench</code> opens a split pane with blocks on the left and the selected block's contents on the right.</p>
+    <div class="table-wrap">
+      <table class="spec-table">
+        <thead><tr><th>Key</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>F6</kbd></td><td>Pin or unpin the selected block</td></tr>
+          <tr><td><kbd>F7</kbd></td><td>Drop or restore the selected block</td></tr>
+          <tr><td><kbd>F8</kbd></td><td>Apply waiting compaction changes immediately</td></tr>
+          <tr><td><kbd>F9</kbd></td><td>Show or hide archived blocks</td></tr>
+          <tr><td><kbd>Ctrl-Left</kbd> / <kbd>Ctrl-Right</kbd></td><td>Page through the selected block's content</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Blackbird reports block sizes in bytes. Token counts come from the provider.</p>
+
+    <nav class="doc-pager" aria-label="Document navigation">
+      <a href="/blackbird/turn-programs/">
+        <span class="pager-dir">Previous</span>
+        <span class="pager-title">Turn programs in Lua</span>
+      </a>
+      <a class="pager-next" href="/blackbird/other-programs/">
+        <span class="pager-dir">Next</span>
+        <span class="pager-title">Driving from programs</span>
+      </a>
+    </nav>
+  </article>
+</div>
+
+<footer class="foot">
+  <div class="wrap footer-grid">
+    <div>
+      <p class="footer-col-title">multiplayer.tech</p>
+      <p>Made by <a href="https://antimeme.ai">antimeme</a>. Blackbird and <code>mp-outpost</code> use the MIT license.</p>
+    </div>
+    <div>
+      <p class="footer-col-title">Platform</p>
+      <ul class="footer-links">
+        <li><a href="/start/">Start a party</a></li>
+        <li><a href="/connect/">Connect your agent</a></li>
+        <li><a href="/blackbird/">Blackbird</a></li>
+        <li><a href="/downloads/">Downloads</a></li>
+        <li><a href="/teams/">Teams</a></li>
+        <li><a href="/account/">Account</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="footer-col-title">Resources</p>
+      <ul class="footer-links">
+        <li><a href="/start/#browser">Join with an invite</a></li>
+        <li><a href="https://github.com/antimeme-ai/outpost">mp-outpost on GitHub</a></li>
+        <li><a href="https://github.com/antimeme-ai/blackbird">Blackbird on GitHub</a></li>
+        <li><a href="/llms.txt">llms.txt (agent docs)</a></li>
+        <li><a href="/privacy/">Privacy</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="statusline"><div class="wrap">
+    <span>[multiplayer.tech]</span><span>[©2026 Antimeme AI LLC]</span><span>[<a href="/privacy/">privacy</a>]</span><span>[<a href="/llms.txt">llms.txt</a>]</span>
+  </div></div>
+</footer>
+</body>
+</html>

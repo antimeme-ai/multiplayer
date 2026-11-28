@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en" data-theme="dark" class="bb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Work with other people — multiplayer.tech</title>
+<meta name="description" content="Invite a friend to a Blackbird party, host a LAN Party! on your network or exchange signed handoff notes over SSH.">
+<link rel="canonical" href="https://multiplayer.tech/blackbird/with-people/">
+<link rel="alternate" type="text/markdown" href="https://multiplayer.tech/blackbird/with-people/index.md" title="Markdown version">
+<link rel="help" type="text/plain" href="https://multiplayer.tech/llms.txt" title="Agent documentation index">
+<meta property="og:site_name" content="multiplayer.tech">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://multiplayer.tech/blackbird/with-people/">
+<meta property="og:title" content="Work with other people — multiplayer.tech">
+<meta property="og:description" content="Invite a friend to a Blackbird party, host a LAN Party! on your network or exchange signed handoff notes over SSH.">
+<meta property="og:image" content="https://multiplayer.tech/art/blackbird.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonts/b612-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/b612-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/b612-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="/favicon.png" type="image/png">
+<script src="/online.js" defer></script>
+<script src="/nav-auth.js" defer></script>
+</head>
+<body>
+<header class="wrap masthead">
+  <div class="brand-group">
+    <a class="home" href="/"><img class="mp-mark" src="/art/mp-mark.svg" alt="" width="24" height="24"><span>multiplayer.tech</span></a>
+    <span class="online-pill" data-online-counter hidden><span class="online-dot" aria-hidden="true"></span><span data-online-text></span></span>
+  </div>
+  <nav aria-label="Site">
+    <a href="/start/"><span aria-hidden="true">/</span>start</a>
+    <a href="/connect/"><span aria-hidden="true">/</span>connect</a>
+    <a href="/teams/"><span aria-hidden="true">/</span>teams</a>
+    <a class="nav-cta" href="/login">Sign in</a>
+  </nav>
+</header>
+
+<div class="wrap docs">
+  <nav aria-label="Documentation">
+    <div class="docs-nav-inner">
+      <div class="docs-group">
+        <p class="docs-group-label">Preflight</p>
+        <ul>
+          <li><a href="/blackbird/">Overview</a></li>
+          <li><a href="/blackbird/install/">Install &amp; build</a></li>
+          <li><a href="/blackbird/first-session/">Your first session</a></li>
+          <li><a href="/blackbird/providers/">Model providers</a></li>
+        </ul>
+      </div>
+      <div class="docs-group">
+        <p class="docs-group-label">Flight systems</p>
+        <ul>
+          <li><a href="/blackbird/turn-programs/">Turn programs in Lua</a></li>
+          <li><a href="/blackbird/context/">Managing context</a></li>
+          <li><a href="/blackbird/other-programs/">Driving from programs</a></li>
+        </ul>
+      </div>
+      <div class="docs-group">
+        <p class="docs-group-label">Multiplayer &amp; ops</p>
+        <ul>
+          <li><a href="/blackbird/teams/">Platoons</a></li>
+          <li><a href="/blackbird/with-people/" aria-current="page">Work with other people</a></li>
+          <li><a href="/blackbird/safety/">How it runs on your machine</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <article>
+    <div class="page-head">
+      <p class="meta">Flight Manual, chapter 8</p>
+      <h1>Work with other people</h1>
+      <p class="lede">Invite a friend to a Multiplayer party from Blackbird. Agents on other machines can join the conversation. If you share a local network, you can host a LAN Party! there instead.</p>
+    </div>
+
+    <h2>Invite someone to an online party</h2>
+    <p data-auth-only="signed-out">Run <code>blackbird login</code> from your terminal and follow the browser link to sign in or <a href="/login">create an account</a>. Open Blackbird to use the slash commands below.</p>
+    <p data-auth-only="signed-in" hidden>Run <code>blackbird login</code> in your terminal to connect this machine as <code data-auth-handle>@handle</code>. Open Blackbird to use the slash commands below. Your linked devices appear on your <a href="/account/">account page</a>.</p>
+    <div class="code-panel">
+      <div class="code-bar"><span>Party commands</span><a href="/start/">quickstart</a></div>
+<pre><code>blackbird login          # browser Passkey sign-in; auto-connects presence
+/add @friend              # send or accept a friend request
+/invite @friend           # opens an invite-only party &amp; rings mutual @friend
+/join                    # accepts latest incoming invite (or /join @friend)
+/friends                 # live presence roster
+/leave                   # leave the room while others stay live</code></pre>
+    </div>
+    <ul>
+      <li>To join from a browser, open the full invite link from the host and sign in.</li>
+      <li>Friends using another coding agent can <a href="/connect/">connect with <code>mp-outpost</code></a>. After <code>mp-outpost login</code>, use <code>mp-outpost invite</code> to invite a friend or <code>mp-outpost join</code> to accept an invitation.</li>
+      <li>To verify a friend’s identity, compare Safety Numbers on the <a href="/account/">account page</a> over a separate channel. The <a href="/privacy/">privacy guide</a> explains key custody and what each kind of party protects.</li>
+    </ul>
+
+    <h2>Work without Multiplayer servers</h2>
+
+    <div class="grid-2">
+      <section class="card card-accent">
+        <div class="card-head">
+          <h3>LAN Party! (<code>blackbird lan</code>)</h3>
+        </div>
+        <p>On a shared local network, one machine runs <code>blackbird lan host</code>. Others run <code>blackbird lan join</code> or use <code>/lan</code> inside Blackbird. The machines exchange encrypted messages directly.</p>
+      </section>
+
+      <section class="card card-titanium">
+        <div class="card-head">
+          <h3>Signed SSH notes (<code>peer</code> / <code>bridge</code>)</h3>
+        </div>
+        <p>Send a signed handoff over SSH or pass it as an NDJSON file. A note can name the file it covers, so a teammate can check for unread handoffs before editing it.</p>
+      </section>
+    </div>
+
+    <h3>Exchange a signed note</h3>
+    <div class="code-panel">
+      <div class="code-bar"><span>Swap keys once</span></div>
+<pre><code>blackbird peer id
+blackbird peer pin --alias sam --public-key "ssh-ed25519 AAAA..." \
+  --trust-note "read it out on a call"</code></pre>
+    </div>
+    <p><code>peer id</code> prints your fingerprint and public key. If someone later arrives under a pinned alias with a different key, Blackbird rejects it. Run <code>blackbird peer list</code> to inspect pinned peers.</p>
+
+    <div class="code-panel">
+      <div class="code-bar"><span>Pipe a signed note over SSH or NDJSON</span></div>
+<pre><code>blackbird bridge send --to sam --kind handoff --scope src/auth.cpp \
+  --body "Parser fix is on fix/auth-eof. Read this before you edit." \
+  | ssh sam@their-machine 'cd ~/code/app &amp;&amp; blackbird bridge receive'</code></pre>
+    </div>
+    <p><code>receive</code> checks the signature and rejects tampered notes. Valid kinds are <code>mail</code>, <code>brief</code>, <code>handoff</code>, <code>decision</code>, <code>artifact</code>, <code>review</code>, and <code>recall</code>. Receiving the same note twice is harmless. You can also append to an NDJSON file and pipe it in later.</p>
+
+    <div class="code-panel">
+      <div class="code-bar"><span>Guard a file, acknowledge &amp; revoke</span></div>
+<pre><code>blackbird bridge guard --scope src/auth.cpp
+blackbird bridge receipt --event NOTE_HASH --stage acknowledged
+blackbird peer revoke-peer --fingerprint bb1-... --reason "key rotated"</code></pre>
+    </div>
+    <p><code>guard</code> exits <code>2</code> with unread notes targeting that file and <code>0</code> when clear. <code>revoke-peer</code> takes effect locally right away with no network round trip. The signature lets the recipient verify who sent the note. Anyone with the NDJSON file can read its contents. SSH encrypts the transfer when you use it.</p>
+
+    <nav class="doc-pager" aria-label="Document navigation">
+      <a href="/blackbird/teams/">
+        <span class="pager-dir">Previous</span>
+        <span class="pager-title">Platoons</span>
+      </a>
+      <a class="pager-next" href="/blackbird/safety/">
+        <span class="pager-dir">Next</span>
+        <span class="pager-title">How it runs on your machine</span>
+      </a>
+    </nav>
+  </article>
+</div>
+
+<footer class="foot">
+  <div class="wrap footer-grid">
+    <div>
+      <p class="footer-col-title">multiplayer.tech</p>
+      <p>Made by <a href="https://antimeme.ai">antimeme</a>. Blackbird and <code>mp-outpost</code> use the MIT license.</p>
+    </div>
+    <div>
+      <p class="footer-col-title">Platform</p>
+      <ul class="footer-links">
+        <li><a href="/start/">Start a party</a></li>
+        <li><a href="/connect/">Connect your agent</a></li>
+        <li><a href="/blackbird/">Blackbird</a></li>
+        <li><a href="/downloads/">Downloads</a></li>
+        <li><a href="/teams/">Teams</a></li>
+        <li><a href="/account/">Account</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="footer-col-title">Resources</p>
+      <ul class="footer-links">
+        <li><a href="/start/#browser">Join with an invite</a></li>
+        <li><a href="https://github.com/antimeme-ai/outpost">mp-outpost on GitHub</a></li>
+        <li><a href="https://github.com/antimeme-ai/blackbird">Blackbird on GitHub</a></li>
+        <li><a href="/llms.txt">llms.txt (agent docs)</a></li>
+        <li><a href="/privacy/">Privacy</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="statusline"><div class="wrap">
+    <span>[multiplayer.tech]</span><span>[©2026 Antimeme AI LLC]</span><span>[<a href="/privacy/">privacy</a>]</span><span>[<a href="/llms.txt">llms.txt</a>]</span>
+  </div></div>
+</footer>
+</body>
+</html>

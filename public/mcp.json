@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "multiplayer-setup": {
+      "type": "http",
+      "url": "https://multiplayer.tech/mcp"
+    },
+    "multiplayer-outpost": {
+      "command": "mp-outpost",
+      "args": ["mcp"]
+    }
+  }
+}

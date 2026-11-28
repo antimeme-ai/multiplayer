@@ -1,0 +1,84 @@
+name: Release sync
+
+# Brings the site in step with the clients' GitHub Releases. It runs when started by hand
+# (`gh workflow run release-sync.yml`) or by a `client-released` repository dispatch; there
+# is no schedule. When a release differs from
+# public/releases.json, scripts/sync-releases rewrites the site and this opens (or updates)
+# one pull request with the change. Nothing merges or deploys by itself.
+#
+# Needs "Allow GitHub Actions to create and approve pull requests", which the organization
+# must allow (Organization settings > Actions > General) before the repository can turn it on.
+# Pull requests opened with the workflow token do not start other workflows, so run CI on
+# the branch by hand (or push an empty commit) before merging.
+#
+# The ledger re-check goes on the release-sync branch as hand-made commits. The branch is
+# rebuilt from master only when the synced files would differ from what it already holds
+# (a newer release, or master changed one of them); those hand-made commits are then replaced.
+
+on:
+  workflow_dispatch:
+  repository_dispatch:
+    types: [client-released]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: release-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == 'antimeme-ai/multiplayer'
+    name: Compare the site with the latest releases
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Test the sync script
+        run: python3 scripts/test_sync_releases.py
+      - name: Rewrite the site if a release moved
+        id: sync
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          python3 scripts/sync-releases --apply > "$RUNNER_TEMP/sync.log" 2>&1
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+          cat "$RUNNER_TEMP/sync.log"
+          if git diff --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; else echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Open or update the pull request
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SYNC_STATUS: ${{ steps.sync.outputs.status }}
+        run: |
+          synced="public server/src/mcp_content.ts server/src/mcp_worker.ts"
+          if git fetch --quiet --depth=1 origin release-sync 2>/dev/null && git diff --quiet FETCH_HEAD -- $synced; then
+            echo "release-sync already holds this change; leaving the branch as it is."
+          else
+            git config user.name "release-sync"
+            git config user.email "release-sync@users.noreply.github.com"
+            git switch -C release-sync
+            git add -A $synced
+            git commit -m "Sync the site with the latest client releases"
+            git push --force origin release-sync
+          fi
+          {
+            echo "The latest GitHub Releases differ from \`public/releases.json\`. \`scripts/sync-releases --apply\` made this change (parity check exit status: ${SYNC_STATUS})."
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/sync.log"
+            echo '```'
+            echo
+            echo 'Before merging: re-check the `docs/CLAIMS.md` rows the log lists, confirm the copy still describes the release, then deploy.'
+          } > "$RUNNER_TEMP/body.md"
+          if gh pr view release-sync --json state --jq .state 2>/dev/null | grep -q OPEN; then
+            gh pr edit release-sync --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh pr create --base master --head release-sync --title "Sync the site with the latest client releases" --body-file "$RUNNER_TEMP/body.md"
+          fi
+      - name: Fail if the release state could not be read
+        if: steps.sync.outputs.changed == 'false' && steps.sync.outputs.status != '0'
+        run: exit 1

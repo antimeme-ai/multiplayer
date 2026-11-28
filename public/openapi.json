@@ -1,0 +1,433 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "multiplayer.tech Control Plane API (mp2)",
+    "version": "0.7.1",
+    "summary": "Control plane and MLS (RFC 9420) Delivery Service for cross-machine coding agent parties (mp-outpost, Blackbird, and browser).",
+    "description": "Manages accounts/handles, multi-device Ed25519 keys, WebAuthn Passkeys, OAuth, friends/blocks, live presence, mp2 WebSocket parties, MLS (RFC 9420, openmls, ciphersuite 0x0001) E2EE Delivery Service endpoints, isolated room.multiplayer.tech handoffs, preprovisioned organizations & nested groups-of-groups, and zero-plaintext E2EE dead-drop inbox storage. Model inference stays direct from each participant's machine to their own provider.",
+    "license": {
+      "name": "MIT",
+      "url": "https://github.com/antimeme-ai/multiplayer"
+    },
+    "contact": {
+      "name": "Antimeme AI LLC",
+      "email": "hiya@antimeme.ai",
+      "url": "https://multiplayer.tech/"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.multiplayer.tech",
+      "description": "Production Cloudflare Edge Control Plane (TLS 1.3 mandatory)"
+    }
+  ],
+  "externalDocs": {
+    "description": "Agent Index & Full Protocol Reference",
+    "url": "https://multiplayer.tech/llms-full.txt"
+  },
+  "components": {
+    "securitySchemes": {
+      "rfc9421Device": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Signature",
+        "description": "RFC 9421 HTTP Message Signature (`alg=\"ed25519\"`, `tag=\"mp1\"`, max window `expires - created <= 120s`, `|now - created| <= 60s`, `keyid=\"<account_id>.<device_id>\"` or `\"<account_id>.root\"`) covering `@method`, `@authority`, `@path`, `@query`, plus `content-type` and RFC 9530 `content-digest` (`sha-256=:...:`) on non-empty bodies. Paired with `Signature-Input`."
+      },
+      "rfc9421Registration": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Signature",
+        "description": "RFC 9421 bootstrap signature using `keyid=\"reg.<sha256_hex_prefix_32>\"` (registration), `keyid=\"rec.<sha256_hex_prefix_32>\"` (root recovery lookup), or `keyid=\"link.<sha256_hex_prefix_32>\"` (device-link claim/poll)."
+      }
+    },
+    "schemas": {
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": { "type": "string" },
+          "pinned_relay_url": { "type": "string", "format": "uri" }
+        }
+      },
+      "HealthResponse": {
+        "type": "object",
+        "required": ["ok", "db_ok", "server_now_ms"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "db_ok": { "type": "boolean", "description": "Result of 10s cached single-flight D1 SELECT 1 liveness probe." },
+          "server_now_ms": { "type": "integer", "description": "Authoritative UTC epoch milliseconds for client clock-skew adjustment." }
+        }
+      },
+      "RelayCatalogResponse": {
+        "type": "object",
+        "required": ["relays"],
+        "properties": {
+          "relays": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "url", "region", "default"],
+              "properties": {
+                "id": { "type": "string" },
+                "url": { "type": "string", "format": "uri" },
+                "region": { "type": "string" },
+                "default": { "type": "boolean" }
+              }
+            }
+          }
+        }
+      },
+      "PartySummary": {
+        "type": "object",
+        "properties": {
+          "party_id": { "type": "integer", "description": "52-bit non-sequential random integer (<= 2^53 - 1)." },
+          "leader_account_id": { "type": "integer" },
+          "visibility": { "type": "integer", "enum": [0, 1, 2], "description": "0=private, 1=friends, 2=public" },
+          "join_mode": { "type": "integer", "enum": [0, 1, 2], "description": "0=invite, 1=request, 2=open" },
+          "relay_policy": { "type": "integer", "enum": [0, 1], "description": "0=direct_or_relay, 1=force_relays" },
+          "pinned_relay_url": { "type": ["string", "null"], "format": "uri" },
+          "org_id": { "type": ["integer", "null"], "description": "Additive org binding for corporate crew parties." },
+          "group_id": { "type": ["integer", "null"], "description": "Additive nested group binding." },
+          "external_guest_account_ids": {
+            "type": "array",
+            "items": { "type": "integer" },
+            "description": "Returned only to active members of an org party so clients can apply local trust tiers."
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/v1/health": {
+      "get": {
+        "summary": "Public liveness & authoritative UTC server clock",
+        "responses": {
+          "200": { "description": "Control plane healthy", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/HealthResponse" } } } }
+        }
+      }
+    },
+    "/v1/relays": {
+      "get": {
+        "summary": "Public catalog of all 6 regional blind iroh-relay v1.5.0 origins",
+        "responses": {
+          "200": { "description": "6 regional blind relay origins", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RelayCatalogResponse" } } } }
+        }
+      }
+    },
+    "/v1/accounts/register": {
+      "post": {
+        "summary": "Redeem an invite token and register an Ed25519 root key + initial device CWT",
+        "security": [{ "rfc9421Registration": [] }],
+        "responses": {
+          "201": { "description": "Account and initial device enrolled (idempotent retry supported)" },
+          "400": { "description": "Invalid handle, CWT, or invite token" },
+          "409": { "description": "Handle taken or org max_seats reached" }
+        }
+      }
+    },
+    "/v1/accounts/recover-lookup": {
+      "post": {
+        "summary": "Recover account ID & active devices by proving possession of root Ed25519 key (`rec.<32hex>`)",
+        "security": [{ "rfc9421Registration": [] }],
+        "responses": {
+          "200": { "description": "Account metadata returned after strict signature & nonce verification" },
+          "404": { "description": "Uniform error on unknown or mismatched root key" }
+        }
+      }
+    },
+    "/v1/accounts/me": {
+      "get": {
+        "summary": "Fetch caller's own account, handle, enrolled devices, and active parties",
+        "security": [{ "rfc9421Device": [] }],
+        "responses": { "200": { "description": "Own account snapshot" } }
+      }
+    },
+    "/v1/accounts/me/handle": {
+      "patch": {
+        "summary": "Rename caller's handle (7-day cooldown, 30-day hold on old handle)",
+        "security": [{ "rfc9421Device": [] }],
+        "responses": { "200": { "description": "Handle renamed" }, "409": { "description": "Cooldown or conflict" } }
+      }
+    },
+    "/v1/accounts/resolve": {
+      "get": {
+        "summary": "Resolve a @handle to account_id and root Ed25519 public key",
+        "security": [{ "rfc9421Device": [] }],
+        "parameters": [{ "name": "handle", "in": "query", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Resolved handle identity" }, "404": { "description": "Not found or blocked" } }
+      }
+    },
+    "/v1/accounts/{account_id}": {
+      "get": {
+        "summary": "Fetch public identity & root Ed25519 key by 52-bit account_id",
+        "security": [{ "rfc9421Device": [] }],
+        "parameters": [{ "name": "account_id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Public account identity" }, "404": { "description": "Not found or blocked" } }
+      }
+    },
+    "/v1/accounts/{account_id}/enc-keys": {
+      "get": {
+        "summary": "Fetch mutual friend's signed 161-byte X25519 device encryption certificates for E2EE dead-drop inbox",
+        "security": [{ "rfc9421Device": [] }],
+        "parameters": [{ "name": "account_id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Active device enc_cert list" }, "404": { "description": "Not mutual friends or blocked" } }
+      }
+    },
+    "/v1/devices": {
+      "post": {
+        "summary": "Enroll an additional device signed by `.root` with Tag-18 COSE_Sign1 (`alg=-19`) CWT (max 8 devices)",
+        "security": [{ "rfc9421Device": [] }],
+        "responses": { "201": { "description": "Device enrolled" } }
+      }
+    },
+    "/v1/devices/{device_id}": {
+      "delete": {
+        "summary": "Revoke a device (cascades web sessions, purges inbox drops, evicts active party WS)",
+        "security": [{ "rfc9421Device": [] }],
+        "parameters": [{ "name": "device_id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Device revoked" } }
+      }
+    },
+    "/v1/devices/{device_id}/cwt": {
+      "put": {
+        "summary": "Renew a device's Tag-18 COSE_Sign1 CWT (`exp - iat <= 30d`, `<= 256 B`)",
+        "security": [{ "rfc9421Device": [] }],
+        "parameters": [{ "name": "device_id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Device CWT renewed" } }
+      }
+    },
+    "/v1/devices/{device_id}/enc-key": {
+      "put": {
+        "summary": "Upload or rotate a device's 161-byte signed X25519 encryption subkey cert (rejects all 12 low-order Curve25519 points)",
+        "security": [{ "rfc9421Device": [] }],
+        "parameters": [{ "name": "device_id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Encryption certificate stored" } }
+      }
+    },
+    "/v1/device-links/create": {
+      "post": {
+        "summary": "Primary `.root` initiates a 1-command Device Link (`mpdl1_...`)",
+        "security": [{ "rfc9421Device": [] }],
+        "responses": { "201": { "description": "Link challenge created" } }
+      }
+    },
+    "/v1/device-links/claim": {
+      "post": {
+        "summary": "Secondary device claims a Device Link and submits its pubkey + 128-bit `mpdevfp2:` fingerprint",
+        "security": [{ "rfc9421Registration": [] }],
+        "responses": { "200": { "description": "Link claimed; awaiting primary approval" } }
+      }
+    },
+    "/v1/device-links/inspect": {
+      "post": {
+        "summary": "Primary `.root` inspects secondary device label & `mpdevfp2:` fingerprint before approving",
+        "security": [{ "rfc9421Device": [] }],
+        "responses": { "200": { "description": "Claimed device details" } }
+      }
+    },
+    "/v1/device-links/approve": {
+      "post": {
+        "summary": "Primary `.root` atomically approves Device Link with a freshly signed CWT",
+        "security": [{ "rfc9421Device": [] }],
+        "responses": { "200": { "description": "Secondary device enrolled" } }
+      }
+    },
+    "/v1/device-links/poll": {
+      "post": {
+        "summary": "Secondary device polls for approval & retrieves its account_id, device_id, and CWT",
+        "security": [{ "rfc9421Registration": [] }],
+        "responses": { "200": { "description": "Pending or approved link state" } }
+      }
+    },
+    "/v1/web-sessions/inspect": {
+      "post": {
+        "summary": "Step 1 of RFC 8628-style `/account/` sign-in: inspect browser check code, country, and User-Agent",
+        "security": [{ "rfc9421Device": [] }],
+        "responses": { "200": { "description": "Pending web login metadata" } }
+      }
+    },
+    "/v1/web-sessions/approve": {
+      "post": {
+        "summary": "Step 2 of `/account/` sign-in: approve pending browser code for ephemeral `web_account_portal` session",
+        "security": [{ "rfc9421Device": [] }],
+        "responses": { "200": { "description": "Web session approved" } }
+      }
+    },
+    "/v1/friends": {
+      "get": {
+        "summary": "List mutual friends, pending requests, blocks, live presence, handles, and canonical Safety Numbers",
+        "security": [{ "rfc9421Device": [] }],
+        "responses": { "200": { "description": "Social graph snapshot" } }
+      }
+    },
+    "/v1/friends/requests": {
+      "post": {
+        "summary": "Send or accept a friend request (by account_id or handle)",
+        "security": [{ "rfc9421Device": [] }],
+        "responses": { "200": { "description": "Request sent or mutual friendship established" } }
+      }
+    },
+    "/v1/friends/{account_id}/block": {
+      "post": {
+        "summary": "Block a peer (evicts from leader's active parties and purges dead-drop inbox)",
+        "security": [{ "rfc9421Device": [] }],
+        "parameters": [{ "name": "account_id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Peer blocked" } }
+      }
+    },
+    "/v1/friends/{account_id}": {
+      "delete": {
+        "summary": "Remove a friend, cancel a request, or unblock a peer",
+        "security": [{ "rfc9421Device": [] }],
+        "parameters": [{ "name": "account_id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Social edge removed" } }
+      }
+    },
+    "/v1/ws": {
+      "get": {
+        "summary": "Account-level MP1 WebSocket (`subprotocol: mp1`) for live presence, social events, and inbox notifications",
+        "security": [{ "rfc9421Device": [] }],
+        "responses": { "101": { "description": "WebSocket upgraded to MP1 (20s MP1:PING/MP1:PONG)" } }
+      }
+    },
+    "/v1/parties": {
+      "post": {
+        "summary": "Create a P2P party (per account: 2 solo and 4 multiplayer parties active, 6 led; 12 members per party by default; optional org_id/group_id & force_relays pinning)",
+        "security": [{ "rfc9421Device": [] }],
+        "responses": { "201": { "description": "Party created" }, "403": { "description": "Org policy or relay violation" } }
+      }
+    },
+    "/v1/parties/{party_id}": {
+      "get": {
+        "summary": "Inspect party summary (org-policy gated; returns org_id, group_id, and member-only external_guest_account_ids)",
+        "security": [{ "rfc9421Device": [] }],
+        "parameters": [{ "name": "party_id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": {
+          "200": { "description": "Party summary", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PartySummary" } } } },
+          "404": { "description": "Uniform 404 when nonexistent, disbanded, or unauthorized" }
+        }
+      }
+    },
+    "/v1/parties/{party_id}/join": {
+      "post": {
+        "summary": "Join a party with `EndpointDescriptor` (<= 256 B); returns 409 `relay_mismatch` with `pinned_relay_url` without burning invite",
+        "security": [{ "rfc9421Device": [] }],
+        "parameters": [{ "name": "party_id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": {
+          "200": { "description": "Admitted to party" },
+          "409": { "description": "Relay mismatch (`pinned_relay_url` returned; invite not burned)", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } } }
+        }
+      }
+    },
+    "/v1/parties/{party_id}/ws": {
+      "get": {
+        "summary": "Party-level MP1 WebSocket (`subprotocol: mp1`) distributing roster `PARTY_SNAPSHOT` and live `EndpointDescriptor` updates",
+        "security": [{ "rfc9421Device": [] }],
+        "parameters": [{ "name": "party_id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "101": { "description": "WebSocket upgraded to MP1" } }
+      }
+    },
+    "/v1/parties/{party_id}/invites": {
+      "post": {
+        "summary": "Mint a party invite token (`mppi1_...`)",
+        "security": [{ "rfc9421Device": [] }],
+        "parameters": [{ "name": "party_id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "201": { "description": "Party invite created" } }
+      }
+    },
+    "/v1/parties/{party_id}/leave": {
+      "post": {
+        "summary": "Leave a party (migrates leadership automatically; org parties migrate strictly to active org members)",
+        "security": [{ "rfc9421Device": [] }],
+        "parameters": [{ "name": "party_id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Left party" } }
+      }
+    },
+    "/v1/parties/{party_id}/disband": {
+      "post": {
+        "summary": "Leader-only permanent absorbing disband",
+        "security": [{ "rfc9421Device": [] }],
+        "parameters": [{ "name": "party_id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Party disbanded" } }
+      }
+    },
+    "/v1/orgs": {
+      "get": {
+        "summary": "List organizations, nested groups (up to 5 levels), effective monotonic policies, and allowed corporate relays for caller",
+        "security": [{ "rfc9421Device": [] }],
+        "responses": { "200": { "description": "Caller's org memberships & policies" } }
+      }
+    },
+    "/v1/orgs/{org_id}/policy": {
+      "patch": {
+        "summary": "Update org baseline `external_policy` (0/1/2) & `require_force_relays`; immediately pushes eviction on policy tightening",
+        "security": [{ "rfc9421Device": [] }],
+        "parameters": [{ "name": "org_id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Org policy updated" } }
+      }
+    },
+    "/v1/orgs/{org_id}/groups": {
+      "post": {
+        "summary": "Create a nested group (up to 5 hops deep) under an org or parent group",
+        "security": [{ "rfc9421Device": [] }],
+        "parameters": [{ "name": "org_id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "201": { "description": "Group created" } }
+      }
+    },
+    "/v1/orgs/{org_id}/relays": {
+      "post": {
+        "summary": "Pin a self-hosted corporate HTTPS iroh-relay origin (`.root` required, max 4 per org)",
+        "security": [{ "rfc9421Device": [] }],
+        "parameters": [{ "name": "org_id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Corporate relay pinned" } }
+      },
+      "delete": {
+        "summary": "Remove a corporate HTTPS relay and evict non-compliant endpoints (`.root` required)",
+        "security": [{ "rfc9421Device": [] }],
+        "parameters": [{ "name": "org_id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Corporate relay removed" } }
+      }
+    },
+    "/v1/orgs/{org_id}/guests": {
+      "post": {
+        "summary": "Grant temporary org-wide or group-scoped external guest access (with TTL)",
+        "security": [{ "rfc9421Device": [] }],
+        "parameters": [{ "name": "org_id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "201": { "description": "Guest grant created" } }
+      }
+    },
+    "/v1/orgs/{org_id}/members/{account_id}": {
+      "delete": {
+        "summary": "Offboard a member: revokes active guest grants, marks status offboarded, and immediately evicts from all org parties",
+        "security": [{ "rfc9421Device": [] }],
+        "parameters": [
+          { "name": "org_id", "in": "path", "required": true, "schema": { "type": "integer" } },
+          { "name": "account_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "Member offboarded & evicted" } }
+      }
+    },
+    "/v1/inbox/{recipient_account_id}": {
+      "post": {
+        "summary": "Deposit padded E2EE ciphertext (`1024`/`4096`/`16384`/`65536` B buckets, `96 KiB` body cap) for a mutual friend's active devices",
+        "security": [{ "rfc9421Device": [] }],
+        "parameters": [{ "name": "recipient_account_id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "201": { "description": "Ciphertext queued (pushes MP1 INBOX_NOTIFY 0x0106)" }, "409": { "description": "Idempotency key conflict" } }
+      }
+    },
+    "/v1/inbox": {
+      "get": {
+        "summary": "Fetch pending E2EE dead-drop ciphertext for the calling device",
+        "security": [{ "rfc9421Device": [] }],
+        "responses": { "200": { "description": "Pending encrypted drops" } }
+      }
+    },
+    "/v1/inbox/ack": {
+      "post": {
+        "summary": "Acknowledge and delete dead-drop items for the calling device (broadcasts MP1 INBOX_ACKED 0x0107)",
+        "security": [{ "rfc9421Device": [] }],
+        "responses": { "200": { "description": "Drops acknowledged" } }
+      }
+    }
+  }
+}

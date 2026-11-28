@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en" data-theme="dark" class="bb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model providers — multiplayer.tech</title>
+<meta name="description" content="Set up a model provider account in Blackbird and change provider, model or reasoning effort during a session.">
+<link rel="canonical" href="https://multiplayer.tech/blackbird/providers/">
+<link rel="alternate" type="text/markdown" href="https://multiplayer.tech/blackbird/providers/index.md" title="Markdown version">
+<link rel="help" type="text/plain" href="https://multiplayer.tech/llms.txt" title="Agent documentation index">
+<meta property="og:site_name" content="multiplayer.tech">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://multiplayer.tech/blackbird/providers/">
+<meta property="og:title" content="Model providers — multiplayer.tech">
+<meta property="og:description" content="Set up a model provider account in Blackbird and change provider, model or reasoning effort during a session.">
+<meta property="og:image" content="https://multiplayer.tech/art/blackbird.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonts/b612-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/b612-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/b612-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="/favicon.png" type="image/png">
+<script src="/online.js" defer></script>
+<script src="/nav-auth.js" defer></script>
+</head>
+<body>
+<header class="wrap masthead">
+  <div class="brand-group">
+    <a class="home" href="/"><img class="mp-mark" src="/art/mp-mark.svg" alt="" width="24" height="24"><span>multiplayer.tech</span></a>
+    <span class="online-pill" data-online-counter hidden><span class="online-dot" aria-hidden="true"></span><span data-online-text></span></span>
+  </div>
+  <nav aria-label="Site">
+    <a href="/start/"><span aria-hidden="true">/</span>start</a>
+    <a href="/connect/"><span aria-hidden="true">/</span>connect</a>
+    <a href="/teams/"><span aria-hidden="true">/</span>teams</a>
+    <a class="nav-cta" href="/login">Sign in</a>
+  </nav>
+</header>
+
+<div class="wrap docs">
+  <nav aria-label="Documentation">
+    <div class="docs-nav-inner">
+      <div class="docs-group">
+        <p class="docs-group-label">Preflight</p>
+        <ul>
+          <li><a href="/blackbird/">Overview</a></li>
+          <li><a href="/blackbird/install/">Install &amp; build</a></li>
+          <li><a href="/blackbird/first-session/">Your first session</a></li>
+          <li><a href="/blackbird/providers/" aria-current="page">Model providers</a></li>
+        </ul>
+      </div>
+      <div class="docs-group">
+        <p class="docs-group-label">Flight systems</p>
+        <ul>
+          <li><a href="/blackbird/turn-programs/">Turn programs in Lua</a></li>
+          <li><a href="/blackbird/context/">Managing context</a></li>
+          <li><a href="/blackbird/other-programs/">Driving from programs</a></li>
+        </ul>
+      </div>
+      <div class="docs-group">
+        <p class="docs-group-label">Multiplayer &amp; ops</p>
+        <ul>
+          <li><a href="/blackbird/teams/">Platoons</a></li>
+          <li><a href="/blackbird/with-people/">Work with other people</a></li>
+          <li><a href="/blackbird/safety/">How it runs on your machine</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <article>
+    <div class="page-head">
+      <p class="meta">Flight Manual, chapter 3</p>
+      <h1>Model providers</h1>
+      <p class="lede">Run <code>blackbird auth</code> in your terminal to set up an account. You can keep several accounts for one provider and switch providers while you work.</p>
+    </div>
+
+    <h2>Supported providers</h2>
+    <p>When no saved account exists for a provider, Blackbird checks the environment variable below (except OpenAI, which falls back to an existing Codex CLI login).</p>
+    <div class="table-wrap">
+      <table class="spec-table">
+        <thead><tr><th>Provider</th><th>CLI ID</th><th>Sign-in and environment variable</th><th>Effort levels</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>OpenAI</strong> (default)</td>
+            <td><code>openai</code></td>
+            <td>Browser sign-in, API key, or existing Codex CLI sign-in (does not read <code>OPENAI_API_KEY</code>)</td>
+            <td><code>low</code>, <code>medium</code>, <code>high</code>, <code>xhigh</code>, <code>max</code></td>
+          </tr>
+          <tr>
+            <td><strong>Anthropic</strong></td>
+            <td><code>anthropic</code></td>
+            <td>API key (<code>blackbird auth key anthropic NAME</code> or <code>ANTHROPIC_API_KEY</code>; Claude subscription sign-in isn't supported)</td>
+            <td>Model-dependent</td>
+          </tr>
+          <tr>
+            <td><strong>Gemini</strong></td>
+            <td><code>gemini</code></td>
+            <td>API key or <code>GEMINI_API_KEY</code></td>
+            <td><code>low</code>, <code>medium</code>, <code>high</code></td>
+          </tr>
+          <tr>
+            <td><strong>Kimi / Moonshot</strong></td>
+            <td><code>kimi</code> · <code>moonshot</code></td>
+            <td><code>kimi</code> (<code>api.kimi.com</code>, device sign-in or <code>KIMI_API_KEY</code>) · <code>moonshot</code> (<code>api.moonshot.ai</code>, <code>MOONSHOT_API_KEY</code>)</td>
+            <td><code>low</code>, <code>medium</code>, <code>high</code></td>
+          </tr>
+          <tr>
+            <td><strong>Grok (xAI)</strong></td>
+            <td><code>grok</code></td>
+            <td>Device sign-in or <code>XAI_API_KEY</code></td>
+            <td><code>low</code>, <code>medium</code>, <code>high</code></td>
+          </tr>
+          <tr>
+            <td><strong>DeepSeek</strong></td>
+            <td><code>deepseek</code></td>
+            <td>API key or <code>DEEPSEEK_API_KEY</code></td>
+            <td><code>low</code>, <code>medium</code>, <code>high</code></td>
+          </tr>
+          <tr>
+            <td><strong>MiMo</strong></td>
+            <td><code>mimo</code></td>
+            <td>API key or <code>MIMO_API_KEY</code></td>
+            <td><code>low</code>, <code>medium</code>, <code>high</code></td>
+          </tr>
+          <tr>
+            <td><strong>OpenRouter</strong></td>
+            <td><code>openrouter</code></td>
+            <td>API key or <code>OPENROUTER_API_KEY</code> (model names include vendor, e.g. <code>anthropic/claude-sonnet-4.6</code>)</td>
+            <td><code>low</code>, <code>medium</code>, <code>high</code>, <code>xhigh</code>, <code>max</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Entries marked <code>decision</code> in <code>blackbird auth providers</code> JSON aren't coding routes and can be ignored.</p>
+
+    <h2>Managing accounts</h2>
+    <div class="code-panel">
+      <div class="code-bar"><span>blackbird auth</span></div>
+<pre><code>blackbird auth providers
+blackbird auth status
+blackbird auth login kimi personal
+blackbird auth key anthropic work
+blackbird auth use anthropic work
+blackbird auth logout kimi personal</code></pre>
+    </div>
+    <ul>
+      <li>The last argument names the account and defaults to <code>default</code>. A newly added account becomes active. Use <code>blackbird auth use</code> to switch accounts.</li>
+      <li>Enter API keys at the hidden prompt or pass them on standard input.</li>
+      <li>For OpenAI, <code>login</code> prints a browser link. For Kimi or Grok, it also prints a device code. You have up to 30 minutes to sign in.</li>
+      <li>Blackbird saves accounts in <code>~/.local/share/blackbird/auth/credentials.bbm</code> in an owner-only directory. Set <code>BLACKBIRD_AUTH_HOME</code> to change the location. The <code>logout</code> command removes the local entry. In a session, <code>/auth status</code> shows account labels and states.</li>
+    </ul>
+
+    <h2>Switch providers or models</h2>
+    <div class="code-panel">
+      <div class="code-bar"><span>Launch override</span></div>
+<pre><code>blackbird --provider anthropic --model claude-sonnet-4-6 --effort medium</code></pre>
+    </div>
+    <p>Changing provider at launch requires <code>--model</code>, and the choice saves with the session. Inside a conversation, run <code>/provider</code>, <code>/model</code> or <code>/effort</code> bare for a picker, or pass a value directly (<code>/provider ID MODEL</code>; omitting the model picks that provider's first suggested model).</p>
+    <p class="note">Switches typed mid-turn wait until the turn ends. If your saved effort isn't supported by the new route, Blackbird asks before sending a request (for <code>--once</code> runs, pass a supported <code>--effort</code> explicitly).</p>
+
+    <nav class="doc-pager" aria-label="Document navigation">
+      <a href="/blackbird/first-session/">
+        <span class="pager-dir">Previous</span>
+        <span class="pager-title">Your first session</span>
+      </a>
+      <a class="pager-next" href="/blackbird/turn-programs/">
+        <span class="pager-dir">Next</span>
+        <span class="pager-title">Turn programs in Lua</span>
+      </a>
+    </nav>
+  </article>
+</div>
+
+<footer class="foot">
+  <div class="wrap footer-grid">
+    <div>
+      <p class="footer-col-title">multiplayer.tech</p>
+      <p>Made by <a href="https://antimeme.ai">antimeme</a>. Blackbird and <code>mp-outpost</code> use the MIT license.</p>
+    </div>
+    <div>
+      <p class="footer-col-title">Platform</p>
+      <ul class="footer-links">
+        <li><a href="/start/">Start a party</a></li>
+        <li><a href="/connect/">Connect your agent</a></li>
+        <li><a href="/blackbird/">Blackbird</a></li>
+        <li><a href="/downloads/">Downloads</a></li>
+        <li><a href="/teams/">Teams</a></li>
+        <li><a href="/account/">Account</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="footer-col-title">Resources</p>
+      <ul class="footer-links">
+        <li><a href="/start/#browser">Join with an invite</a></li>
+        <li><a href="https://github.com/antimeme-ai/outpost">mp-outpost on GitHub</a></li>
+        <li><a href="https://github.com/antimeme-ai/blackbird">Blackbird on GitHub</a></li>
+        <li><a href="/llms.txt">llms.txt (agent docs)</a></li>
+        <li><a href="/privacy/">Privacy</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="statusline"><div class="wrap">
+    <span>[multiplayer.tech]</span><span>[©2026 Antimeme AI LLC]</span><span>[<a href="/privacy/">privacy</a>]</span><span>[<a href="/llms.txt">llms.txt</a>]</span>
+  </div></div>
+</footer>
+</body>
+</html>

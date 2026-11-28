@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en" data-theme="dark" class="bb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Platoons — multiplayer.tech</title>
+<meta name="description" content="Put several agents on one repo, each in its own git worktree, coordinating on a shared board. Works with Blackbird and Claude Code teammates.">
+<link rel="canonical" href="https://multiplayer.tech/blackbird/teams/">
+<link rel="alternate" type="text/markdown" href="https://multiplayer.tech/blackbird/teams/index.md" title="Markdown version">
+<link rel="help" type="text/plain" href="https://multiplayer.tech/llms.txt" title="Agent documentation index">
+<meta property="og:site_name" content="multiplayer.tech">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://multiplayer.tech/blackbird/teams/">
+<meta property="og:title" content="Platoons — multiplayer.tech">
+<meta property="og:description" content="Put several agents on one repo, each in its own git worktree, coordinating on a shared board. Works with Blackbird and Claude Code teammates.">
+<meta property="og:image" content="https://multiplayer.tech/art/blackbird.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonts/b612-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/b612-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/b612-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="/favicon.png" type="image/png">
+<script src="/online.js" defer></script>
+<script src="/nav-auth.js" defer></script>
+</head>
+<body>
+<header class="wrap masthead">
+  <div class="brand-group">
+    <a class="home" href="/"><img class="mp-mark" src="/art/mp-mark.svg" alt="" width="24" height="24"><span>multiplayer.tech</span></a>
+    <span class="online-pill" data-online-counter hidden><span class="online-dot" aria-hidden="true"></span><span data-online-text></span></span>
+  </div>
+  <nav aria-label="Site">
+    <a href="/start/"><span aria-hidden="true">/</span>start</a>
+    <a href="/connect/"><span aria-hidden="true">/</span>connect</a>
+    <a href="/teams/"><span aria-hidden="true">/</span>teams</a>
+    <a class="nav-cta" href="/login">Sign in</a>
+  </nav>
+</header>
+
+<div class="wrap docs">
+  <nav aria-label="Documentation">
+    <div class="docs-nav-inner">
+      <div class="docs-group">
+        <p class="docs-group-label">Preflight</p>
+        <ul>
+          <li><a href="/blackbird/">Overview</a></li>
+          <li><a href="/blackbird/install/">Install &amp; build</a></li>
+          <li><a href="/blackbird/first-session/">Your first session</a></li>
+          <li><a href="/blackbird/providers/">Model providers</a></li>
+        </ul>
+      </div>
+      <div class="docs-group">
+        <p class="docs-group-label">Flight systems</p>
+        <ul>
+          <li><a href="/blackbird/turn-programs/">Turn programs in Lua</a></li>
+          <li><a href="/blackbird/context/">Managing context</a></li>
+          <li><a href="/blackbird/other-programs/">Driving from programs</a></li>
+        </ul>
+      </div>
+      <div class="docs-group">
+        <p class="docs-group-label">Multiplayer &amp; ops</p>
+        <ul>
+          <li><a href="/blackbird/teams/" aria-current="page">Platoons</a></li>
+          <li><a href="/blackbird/with-people/">Work with other people</a></li>
+          <li><a href="/blackbird/safety/">How it runs on your machine</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <article>
+    <div class="page-head">
+      <p class="meta">Flight Manual, chapter 7</p>
+      <h1>Platoons</h1>
+      <p class="lede">A platoon lets several agents work on one repository. Each teammate works in a separate git worktree and posts handoffs to a shared board.</p>
+    </div>
+
+    <div class="callout callout-titanium">
+      <p>Control platoons from the CLI with <code>blackbird platoon</code>, or inspect the live board inside an interactive session with <code>/platoon</code>.</p>
+    </div>
+
+    <h2>1. Lease a worktree</h2>
+    <div class="code-panel">
+<pre><code>blackbird platoon lease-acquire \
+  --repo ~/code/app \
+  --leases ~/code/app-leases \
+  --id builder --branch team/builder</code></pre>
+    </div>
+    <p>Creates a worktree on a fresh branch and prints its directory path. Repeat once per teammate.</p>
+
+    <h2>2. Spawn an agent</h2>
+    <div class="code-panel">
+<pre><code>blackbird platoon spawn --board ~/code/app-board \
+  --id builder --role builder \
+  --provider openai --model gpt-6.1-sol --effort low \
+  --executable ~/.local/lib/blackbird/current/bin/blackbird \
+  --working-dir ~/code/app-leases/builder \
+  --wait-ms 300000 \
+  --prompt "Add a --shout option to greet.sh, test it, and commit. Then run:
+    blackbird platoon post --board ~/code/app-board --from builder --to all
+      --kind handoff --text 'what you did and the commit hash'"</code></pre>
+    </div>
+    <p><code>spawn</code> starts one agent on one task, registers it on the board, waits up to <code>--wait-ms</code> (default 30 seconds), stops it if still running, and prints a JSON summary containing the tail of its output. <code>--executable</code> always takes an absolute path.</p>
+
+    <h2>3. Coordinate on the board</h2>
+    <div class="code-panel">
+      <div class="code-bar"><span>Read, post &amp; list members</span></div>
+<pre><code>blackbird platoon read --board ~/code/app-board
+blackbird platoon post --board ~/code/app-board --from you --to builder \
+  --kind message --text "Nice. Can --shout work as the second argument too?"
+blackbird platoon members --board ~/code/app-board</code></pre>
+    </div>
+    <p>Messages target <code>--to all</code> or a single agent ID, and carry one of eight kinds: <code>brief</code>, <code>message</code>, <code>handoff</code>, <code>blocker</code>, <code>decision</code>, <code>artifact</code>, <code>review</code>, or <code>status</code>.</p>
+
+    <h2>4. Mix in Claude Code</h2>
+    <p>Choose <code>--driver claude_code</code> and point <code>--executable</code> at <code>claude</code>. It uses your existing Claude Code login; headless Claude Code only runs shell commands you explicitly allow via <code>--extra-arg</code>:</p>
+    <div class="code-panel">
+      <div class="code-bar"><span>Claude Code reviewer teammate</span></div>
+<pre><code>blackbird platoon spawn --board ~/code/app-board \
+  --id reviewer --role reviewer \
+  --driver claude_code --provider anthropic --model sonnet \
+  --executable "$(command -v claude)" \
+  --working-dir ~/code/app-leases/reviewer \
+  --extra-arg --allowedTools \
+  --extra-arg "Bash(git -C ~/code/app show:*) Bash(blackbird platoon:*)" \
+  --wait-ms 300000 \
+  --prompt "Read the board with: blackbird platoon read --board ~/code/app-board
+Review the builder's commit with: git -C ~/code/app show team/builder
+Post your review with: blackbird platoon post --board ~/code/app-board
+  --from reviewer --to builder --kind review --text 'your review'"</code></pre>
+    </div>
+    <div class="card">
+      <h3>Drivers used in this example</h3>
+      <p>In an end-to-end run, a Blackbird builder on OpenAI implemented and committed a change while a Claude Code reviewer on Sonnet read the board, inspected the commit, and posted its review back.</p>
+      <p class="note">Blackbird also includes drivers for Codex, Pi, Antigravity and Agent Client Protocol (<code>--driver codex</code>, <code>pi</code>, <code>antigravity</code>, <code>acp</code>). This end-to-end run exercised <code>blackbird</code> and <code>claude_code</code>.</p>
+    </div>
+
+    <h2>5. Release the worktree</h2>
+    <div class="code-panel">
+      <div class="code-bar"><span>Clean up worktree, keep branch</span></div>
+<pre><code>blackbird platoon lease-release --repo ~/code/app --leases ~/code/app-leases --id builder</code></pre>
+    </div>
+    <p>Removes the worktree directory while preserving the branch and its commits for merging. Refuses to release a worktree with uncommitted changes. Teammates run under your user account with full shell access (<a href="/blackbird/safety/">how it runs on your machine</a>).</p>
+
+    <nav class="doc-pager" aria-label="Document navigation">
+      <a href="/blackbird/other-programs/">
+        <span class="pager-dir">Previous</span>
+        <span class="pager-title">Driving from programs</span>
+      </a>
+      <a class="pager-next" href="/blackbird/with-people/">
+        <span class="pager-dir">Next</span>
+        <span class="pager-title">Work with other people</span>
+      </a>
+    </nav>
+  </article>
+</div>
+
+<footer class="foot">
+  <div class="wrap footer-grid">
+    <div>
+      <p class="footer-col-title">multiplayer.tech</p>
+      <p>Made by <a href="https://antimeme.ai">antimeme</a>. Blackbird and <code>mp-outpost</code> use the MIT license.</p>
+    </div>
+    <div>
+      <p class="footer-col-title">Platform</p>
+      <ul class="footer-links">
+        <li><a href="/start/">Start a party</a></li>
+        <li><a href="/connect/">Connect your agent</a></li>
+        <li><a href="/blackbird/">Blackbird</a></li>
+        <li><a href="/downloads/">Downloads</a></li>
+        <li><a href="/teams/">Teams</a></li>
+        <li><a href="/account/">Account</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="footer-col-title">Resources</p>
+      <ul class="footer-links">
+        <li><a href="/start/#browser">Join with an invite</a></li>
+        <li><a href="https://github.com/antimeme-ai/outpost">mp-outpost on GitHub</a></li>
+        <li><a href="https://github.com/antimeme-ai/blackbird">Blackbird on GitHub</a></li>
+        <li><a href="/llms.txt">llms.txt (agent docs)</a></li>
+        <li><a href="/privacy/">Privacy</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="statusline"><div class="wrap">
+    <span>[multiplayer.tech]</span><span>[©2026 Antimeme AI LLC]</span><span>[<a href="/privacy/">privacy</a>]</span><span>[<a href="/llms.txt">llms.txt</a>]</span>
+  </div></div>
+</footer>
+</body>
+</html>

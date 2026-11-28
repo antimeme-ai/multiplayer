@@ -1,0 +1,37 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "multiplayer-portal",
+  "main": "src/portal_worker.ts",
+  "compatibility_date": "2026-08-22",
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true
+    },
+    "traces": {
+      "enabled": true
+    }
+  },
+  "analytics_engine_datasets": [
+    {
+      "binding": "TELEMETRY",
+      "dataset": "multiplayer_telemetry"
+    }
+  ],
+  // Routes `https://multiplayer.tech/account` and `https://multiplayer.tech/account/*` are owned by Terragrunt.
+  "services": [
+    {
+      "binding": "PORTAL_RPC",
+      "service": "multiplayer-api",
+      "entrypoint": "PortalRpc"
+    }
+  ],
+  "vars": {
+    "ALLOWED_PORTAL_HOST": "multiplayer.tech",
+    "API_BASE_URL": "https://api.multiplayer.tech"
+  }
+}

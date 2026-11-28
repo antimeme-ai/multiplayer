@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en" data-theme="dark" class="bb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blackbird Flight Manual — multiplayer.tech</title>
+<meta name="description" content="Meet Blackbird, a terminal coding agent with an editable Lua turn loop. The Flight Manual takes you from installation to your first session and party.">
+<link rel="canonical" href="https://multiplayer.tech/blackbird/">
+<link rel="alternate" type="text/markdown" href="https://multiplayer.tech/blackbird/index.md" title="Markdown version">
+<link rel="help" type="text/plain" href="https://multiplayer.tech/llms.txt" title="Agent documentation index">
+<meta property="og:site_name" content="multiplayer.tech">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://multiplayer.tech/blackbird/">
+<meta property="og:title" content="Blackbird Flight Manual">
+<meta property="og:description" content="Meet Blackbird, a terminal coding agent with an editable Lua turn loop. The Flight Manual takes you from installation to your first session and party.">
+<meta property="og:image" content="https://multiplayer.tech/art/blackbird.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Blackbird Flight Manual">
+<meta name="twitter:description" content="Meet Blackbird, a terminal coding agent with an editable Lua turn loop. The Flight Manual takes you from installation to your first session and party.">
+<meta name="twitter:image" content="https://multiplayer.tech/art/blackbird.png">
+<link rel="preload" href="/fonts/b612-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/b612-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/b612-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="/favicon.png" type="image/png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Blackbird",
+  "softwareVersion": "0.9.1",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "macOS, Linux",
+  "license": "https://opensource.org/licenses/MIT",
+  "url": "https://multiplayer.tech/blackbird/",
+  "downloadUrl": "https://multiplayer.tech/downloads/#blackbird",
+  "codeRepository": "https://github.com/antimeme-ai/blackbird",
+  "author": { "@type": "Organization", "name": "Antimeme AI LLC" },
+  "description": "Meet Blackbird, a terminal coding agent with an editable Lua turn loop. The Flight Manual takes you from installation to your first session and party."
+}
+</script>
+<script src="/online.js" defer></script>
+<script src="/nav-auth.js" defer></script>
+</head>
+<body>
+<header class="wrap masthead">
+  <div class="brand-group">
+    <a class="home" href="/"><img class="mp-mark" src="/art/mp-mark.svg" alt="" width="24" height="24"><span>multiplayer.tech</span></a>
+    <span class="online-pill" data-online-counter hidden><span class="online-dot" aria-hidden="true"></span><span data-online-text></span></span>
+  </div>
+  <nav aria-label="Site">
+    <a href="/start/"><span aria-hidden="true">/</span>start</a>
+    <a href="/connect/"><span aria-hidden="true">/</span>connect</a>
+    <a href="/teams/"><span aria-hidden="true">/</span>teams</a>
+    <a class="nav-cta" href="/login">Sign in</a>
+  </nav>
+</header>
+
+<main class="wrap page">
+  <div class="blackbird-split">
+    <div class="blackbird-copy">
+      <p class="meta">Blackbird v0.9.1</p>
+      <h1>Blackbird</h1>
+      <p class="lede">Blackbird is our coding agent for the terminal. You can edit the Lua script that runs each turn and try your change on the next one. Parties are built in.</p>
+      <div class="head-meta">
+        <a class="btn-primary" href="/blackbird/install/">Install Blackbird</a>
+        <a class="btn-secondary" href="https://github.com/antimeme-ai/blackbird">GitHub (MIT)</a>
+        <a class="btn-secondary" href="/connect/">Use your own agent</a>
+      </div>
+    </div>
+    <figure class="blackbird-hero">
+      <img src="/art/blackbird.png" alt="Pixel-art SR-71 Blackbird in afterburner above the word BLACKBIRD" width="560" height="352">
+      <figcaption>Run <code>/flightdeck</code> inside Blackbird to watch your live token stream rendered in the cockpit display.</figcaption>
+    </figure>
+  </div>
+
+  <section aria-labelledby="install-quick">
+    <h2 id="install-quick">Quick install</h2>
+    <div class="code-panel">
+      <div class="code-bar"><span>Apple Silicon Macs and x86_64 Linux</span><a href="/downloads/#blackbird">v0.9.1 tarballs</a></div>
+<pre><code>brew install antimeme-ai/tap/blackbird
+# or: curl -fsSL https://multiplayer.tech/install.sh | sh
+blackbird login  # Sign in to use online parties
+blackbird</code></pre>
+    </div>
+    <p class="note">For Homebrew installs, run <code>brew upgrade blackbird</code>. For shell installs, run <code>blackbird upgrade</code> or type <code>/upgrade</code> inside a session.</p>
+  </section>
+
+  <section aria-labelledby="inside">
+    <h2 id="inside">Working in Blackbird</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Working together</h3>
+        <p>Use <code>/invite</code> and <code>/join</code> to meet in a party. The party strip shows who is there. On a shared local network, <code>blackbird lan</code> lets you host your own.</p>
+      </div>
+      <div class="card">
+        <h3>Editing a turn</h3>
+        <p>Change how Blackbird handles a tool call in your Lua turn program. Blackbird loads the file again when the next turn starts.</p>
+      </div>
+      <div class="card">
+        <h3>Restoring context</h3>
+        <p>When the model summarizes earlier work, Blackbird keeps the original on disk. If the summary leaves out a detail, you or the model can read the original again.</p>
+      </div>
+      <div class="card">
+        <h3>Switching providers</h3>
+        <p>You can switch model providers in the middle of a session. Blackbird has built-in routes for OpenAI, Anthropic, Gemini, Kimi, Moonshot, Grok, DeepSeek, MiMo and OpenRouter.</p>
+      </div>
+    </div>
+
+    <aside class="callout" aria-label="Guardrails">
+      <p><strong>Don't use this with guardrails.</strong> Like the SR-71, Blackbird's answer to trouble is go faster. It runs with the brakes off by default. We're unfortunately going to offer optional guardrails for folks whose org requires them—but this system should not be used with guardrails.</p>
+      <p class="note"><a href="/blackbird/safety/">How it runs on your machine</a></p>
+    </aside>
+  </section>
+
+  <section aria-labelledby="manual">
+    <h2 id="manual">Flight Manual</h2>
+
+    <h3 class="span">Preflight</h3>
+    <div class="grid-3">
+      <a class="card-link" href="/blackbird/install/">
+        <span class="card-num">01</span>
+        <span class="card-title">Install &amp; build</span>
+        <span class="card-desc">Install a release, update it or build from source.</span>
+      </a>
+      <a class="card-link" href="/blackbird/first-session/">
+        <span class="card-num">02</span>
+        <span class="card-title">Your first session</span>
+        <span class="card-desc">Send a prompt, stop a turn and pick up a saved session.</span>
+      </a>
+      <a class="card-link" href="/blackbird/providers/">
+        <span class="card-num">03</span>
+        <span class="card-title">Model providers</span>
+        <span class="card-desc">Set up accounts and switch providers during a session.</span>
+      </a>
+    </div>
+
+    <h3 class="span">Flight systems</h3>
+    <div class="grid-3">
+      <a class="card-link" href="/blackbird/turn-programs/">
+        <span class="card-num">04</span>
+        <span class="card-title">Turn programs in Lua</span>
+        <span class="card-desc">Edit the turn loop, define a tool or add a hook.</span>
+      </a>
+      <a class="card-link" href="/blackbird/context/">
+        <span class="card-num">05</span>
+        <span class="card-title">Managing context</span>
+        <span class="card-desc">Summarize older work and restore the original when you need it.</span>
+      </a>
+      <a class="card-link" href="/blackbird/other-programs/">
+        <span class="card-num">06</span>
+        <span class="card-title">Driving from programs</span>
+        <span class="card-desc">Run one turn from a script or drive a session from another process.</span>
+      </a>
+    </div>
+
+    <h3 class="span">Multiplayer &amp; ops</h3>
+    <div class="grid-3">
+      <a class="card-link" href="/blackbird/teams/">
+        <span class="card-num">07</span>
+        <span class="card-title">Platoons</span>
+        <span class="card-desc">Give each agent a git worktree and exchange handoffs on the shared board.</span>
+      </a>
+      <a class="card-link" href="/blackbird/with-people/">
+        <span class="card-num">08</span>
+        <span class="card-title">Work with other people</span>
+        <span class="card-desc">Invite someone to a party or send a signed note over SSH.</span>
+      </a>
+      <a class="card-link" href="/blackbird/safety/">
+        <span class="card-num">09</span>
+        <span class="card-title">How it runs on your machine</span>
+        <span class="card-desc">See which files tools can touch, what gets logged and where credentials live.</span>
+      </a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap footer-grid">
+    <div>
+      <p class="footer-col-title">multiplayer.tech</p>
+      <p>Made by <a href="https://antimeme.ai">antimeme</a>. Blackbird and <code>mp-outpost</code> use the MIT license.</p>
+    </div>
+    <div>
+      <p class="footer-col-title">Platform</p>
+      <ul class="footer-links">
+        <li><a href="/start/">Start a party</a></li>
+        <li><a href="/connect/">Connect your agent</a></li>
+        <li><a href="/blackbird/">Blackbird</a></li>
+        <li><a href="/downloads/">Downloads</a></li>
+        <li><a href="/teams/">Teams</a></li>
+        <li><a href="/account/">Account</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="footer-col-title">Resources</p>
+      <ul class="footer-links">
+        <li><a href="/start/#browser">Join with an invite</a></li>
+        <li><a href="https://github.com/antimeme-ai/outpost">mp-outpost on GitHub</a></li>
+        <li><a href="https://github.com/antimeme-ai/blackbird">Blackbird on GitHub</a></li>
+        <li><a href="/llms.txt">llms.txt (agent docs)</a></li>
+        <li><a href="/privacy/">Privacy</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="statusline"><div class="wrap">
+    <span>[multiplayer.tech]</span><span>[©2026 Antimeme AI LLC]</span><span>[<a href="/privacy/">privacy</a>]</span><span>[<a href="/llms.txt">llms.txt</a>]</span>
+  </div></div>
+</footer>
+</body>
+</html>

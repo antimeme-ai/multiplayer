@@ -1,0 +1,26 @@
+[package]
+name = "mp-mls-wasm"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+ed25519-dalek = { version = "2.1", default-features = false, features = ["std", "zeroize"] }
+mp-mls = { path = "../mp-mls", features = ["wasm"] }
+openmls = { version = "=0.9.2" }
+openmls_traits = { version = "=0.6.0" }
+tls_codec = { version = "0.5", features = ["std"] }
+zeroize = "1.9"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[workspace]

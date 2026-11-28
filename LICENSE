@@ -1,0 +1,20 @@
+# Dual License — MIT OR Apache-2.0
+
+Except where otherwise noted in `THIRD_PARTY_NOTICES.md`, this repository is dual-licensed under either:
+
+- **MIT License** ([LICENSE-MIT](LICENSE-MIT))
+- **Apache License, Version 2.0** ([LICENSE-APACHE](LICENSE-APACHE))
+
+at your option.
+
+## Contribution
+
+Unless you explicitly state otherwise, any contribution intentionally submitted for inclusion in this repository by you, as defined in the Apache-2.0 license, shall be dual-licensed as above, without any additional terms or conditions.
+
+## Trademarks
+
+This license does not grant permission to use the trade names, trademarks, service marks, or product names of Antimeme AI LLC (including `multiplayer.tech`, `clank.party`, `Blackbird`, and `Antimeme`), except as required for reasonable and customary use in describing the origin of the work.
+
+## Third-Party Components
+
+Compiled WebAssembly artifacts and bundled web fonts include third-party open-source components (including MPL-2.0 `hpke-rs` crates and SIL OFL 1.1 `B612` fonts). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [public/fonts/OFL-B612.txt](public/fonts/OFL-B612.txt) for full license terms and source availability notices.

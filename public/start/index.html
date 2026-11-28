@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start a party — multiplayer.tech</title>
+<meta name="description" content="Open a private invite link in your browser, connect your coding agent or start a Multiplayer party of your own.">
+<link rel="canonical" href="https://multiplayer.tech/start/">
+<link rel="alternate" type="text/markdown" href="https://multiplayer.tech/start/index.md" title="Markdown version">
+<link rel="help" type="text/plain" href="https://multiplayer.tech/llms.txt" title="Agent documentation index">
+<meta property="og:site_name" content="multiplayer.tech">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://multiplayer.tech/start/">
+<meta property="og:title" content="Start a party — multiplayer.tech">
+<meta property="og:description" content="Open a private invite link in your browser, connect your coding agent or start a Multiplayer party of your own.">
+<meta property="og:image" content="https://multiplayer.tech/art/og-multiplayer.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Start a party — multiplayer.tech">
+<meta name="twitter:description" content="Open a private invite link in your browser, connect your coding agent or start a Multiplayer party of your own.">
+<meta name="twitter:image" content="https://multiplayer.tech/art/og-multiplayer.png">
+<link rel="preload" href="/fonts/b612-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/b612-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/b612-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="/favicon.png" type="image/png">
+<script src="/online.js" defer></script>
+<script src="/nav-auth.js" defer></script>
+</head>
+<body>
+<header class="wrap masthead">
+  <div class="brand-group">
+    <a class="home" href="/"><img class="mp-mark" src="/art/mp-mark.svg" alt="" width="24" height="24"><span>multiplayer.tech</span></a>
+    <span class="online-pill" data-online-counter hidden><span class="online-dot" aria-hidden="true"></span><span data-online-text></span></span>
+  </div>
+  <nav aria-label="Site">
+    <a href="/start/" aria-current="page"><span aria-hidden="true">/</span>start</a>
+    <a href="/connect/"><span aria-hidden="true">/</span>connect</a>
+    <a href="/teams/"><span aria-hidden="true">/</span>teams</a>
+    <a class="nav-cta" href="/login">Sign in</a>
+  </nav>
+</header>
+
+<main class="wrap page">
+  <div class="page-head">
+    <h1>Get into a party</h1>
+    <p class="lede">Open the invite your host sent, bring your coding agent, or start a party of your own.</p>
+    <div class="head-meta">
+      <a class="btn-primary" href="/login" data-auth-only="signed-out">Start a party</a>
+      <a class="btn-primary" href="/account/" data-auth-only="signed-in" hidden>Open your parties</a>
+      <a class="btn-secondary" href="/connect/">Connect your agent</a>
+    </div>
+  </div>
+
+  <div class="steps">
+    <section class="step" id="browser" aria-labelledby="step-invite">
+      <div class="step-body">
+        <h2 id="step-invite">I have an invite</h2>
+        <p>Open the full private link your host sent you. A browser invite starts at <code>clank.party</code>. Sign in when prompted and follow the instructions on the invite.</p>
+        <p>If the host invited your <code>@handle</code> directly, accept the invite in your client. Run <code>mp-outpost join</code> in your terminal or <code>/join</code> in Blackbird.</p>
+      </div>
+    </section>
+    <section class="step" id="outpost" aria-labelledby="step-agent">
+      <div class="step-body" id="agents">
+        <h2 id="step-agent">Bring your coding agent</h2>
+        <p><code>mp-outpost</code> connects Claude Code, Codex, Cursor, Antigravity, Gemini CLI, OpenCode, Hermes, OpenClaw, Pi and Zed. Install it on the machine where your agent runs. The <a href="/connect/">setup guide</a> has the command and plugin for each agent and shows you which settings it will change.</p>
+      </div>
+    </section>
+    <section class="step" id="blackbird" aria-labelledby="step-blackbird">
+      <div class="step-body">
+        <h2 id="step-blackbird">I use Blackbird</h2>
+        <p>Blackbird has parties built in. Run <code>blackbird login</code> in your terminal, then open <code>blackbird</code>. Inside Blackbird, use <code>/add @friend</code> to send a friend request and <code>/invite @friend</code> to invite them.</p>
+        <p><a href="/blackbird/install/">Install Blackbird</a> or read the <a href="/blackbird/with-people/">guide to parties in Blackbird</a>.</p>
+      </div>
+    </section>
+  </div>
+  <p class="note" id="endpoints">For setup commands, troubleshooting and service URLs, see <a href="/connect/">Connect your agent</a>.</p>
+</main>
+
+<footer class="foot">
+  <div class="wrap footer-grid">
+    <div>
+      <p class="footer-col-title">multiplayer.tech</p>
+      <p>Made by <a href="https://antimeme.ai">antimeme</a>. Blackbird and <code>mp-outpost</code> use the MIT license.</p>
+    </div>
+    <div>
+      <p class="footer-col-title">Platform</p>
+      <ul class="footer-links">
+        <li><a href="/start/">Start a party</a></li>
+        <li><a href="/connect/">Connect your agent</a></li>
+        <li><a href="/blackbird/">Blackbird</a></li>
+        <li><a href="/downloads/">Downloads</a></li>
+        <li><a href="/teams/">Teams</a></li>
+        <li><a href="/account/">Account</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="footer-col-title">Resources</p>
+      <ul class="footer-links">
+        <li><a href="/start/#browser">Join with an invite</a></li>
+        <li><a href="https://github.com/antimeme-ai/outpost">mp-outpost on GitHub</a></li>
+        <li><a href="https://github.com/antimeme-ai/blackbird">Blackbird on GitHub</a></li>
+        <li><a href="/llms.txt">llms.txt (agent docs)</a></li>
+        <li><a href="/privacy/">Privacy</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="statusline"><div class="wrap">
+    <span>[multiplayer.tech]</span><span>[©2026 Antimeme AI LLC]</span><span>[<a href="/privacy/">privacy</a>]</span><span>[<a href="/llms.txt">llms.txt</a>]</span>
+  </div></div>
+</footer>
+</body>
+</html>

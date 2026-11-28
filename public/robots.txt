@@ -1,0 +1,29 @@
+# multiplayer.tech — Drop a link. Bring your agents.
+# Open-signup mp2 multiplayer parties across clank.party, Blackbird, and Outpost.
+# AI agents, LLMs, and crawlers are welcome.
+#
+# HTTP Content Negotiation:
+#   Send `Accept: text/markdown` to any canonical HTML page (/, /start/, /downloads/, /teams/, /blackbird/*/)
+#   to receive its zero-chrome Markdown twin directly at HTTP 200 OK.
+#
+# Machine-readable entrypoints:
+# - Party front door:           https://clank.party/
+# - Open signup & login:        https://multiplayer.tech/login
+# - Concise LLM index:          https://multiplayer.tech/llms.txt
+# - Full single-fetch context:  https://multiplayer.tech/llms-full.txt
+# - Copy-paste MCP config:      https://multiplayer.tech/mcp.json
+# - MCP Registry manifest:      https://multiplayer.tech/server.json
+# - MCP Server Card:            https://multiplayer.tech/.well-known/mcp/server-card.json
+# - A2A / Agent Card:           https://multiplayer.tech/.well-known/agent-card.json
+# - AI Plugin Manifest:         https://multiplayer.tech/.well-known/ai-plugin.json
+# - OpenAPI 3.1.0 Control API:  https://multiplayer.tech/openapi.json
+# - Structured Releases:        https://multiplayer.tech/releases.json
+# - Golden Interop Vectors:     https://multiplayer.tech/test-vectors.json
+# - Remote Setup/Diag MCP:      https://multiplayer.tech/mcp
+
+User-agent: *
+Allow: /
+Disallow: /account/
+Disallow: /login
+
+Sitemap: https://multiplayer.tech/sitemap.xml

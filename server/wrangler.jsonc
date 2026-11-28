@@ -1,0 +1,56 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "multiplayer-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-08-22",
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true
+    },
+    "traces": {
+      "enabled": true
+    }
+  },
+  "analytics_engine_datasets": [
+    {
+      "binding": "TELEMETRY",
+      "dataset": "multiplayer_telemetry"
+    }
+  ],
+  // Route `https://api.multiplayer.tech/*` is configured in Cloudflare zone routing.
+  "vars": {
+    "EXPECTED_AUTHORITY": "api.multiplayer.tech",
+    "DEFAULT_RELAY_URL": "https://relay.multiplayer.tech"
+  },
+  "d1_databases": [
+    {
+      "binding": "CONTROL_DB",
+      "database_name": "multiplayer-control",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "migrations_dir": "../db/control"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "ACCOUNT_DO",
+        "class_name": "AccountDO"
+      },
+      {
+        "name": "PARTY_DO",
+        "class_name": "PartyDO"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["AccountDO", "PartyDO"]
+    }
+  ]
+}

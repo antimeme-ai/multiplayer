@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <!-- Canonical Public Pages (also support Accept: text/markdown) -->
+  <url><loc>https://multiplayer.tech/</loc></url>
+  <url><loc>https://multiplayer.tech/start/</loc></url>
+  <url><loc>https://multiplayer.tech/connect/</loc></url>
+  <url><loc>https://multiplayer.tech/downloads/</loc></url>
+  <url><loc>https://multiplayer.tech/teams/</loc></url>
+  <url><loc>https://multiplayer.tech/privacy/</loc></url>
+  <url><loc>https://multiplayer.tech/blackbird/</loc></url>
+  <url><loc>https://multiplayer.tech/blackbird/install/</loc></url>
+  <url><loc>https://multiplayer.tech/blackbird/first-session/</loc></url>
+  <url><loc>https://multiplayer.tech/blackbird/providers/</loc></url>
+  <url><loc>https://multiplayer.tech/blackbird/turn-programs/</loc></url>
+  <url><loc>https://multiplayer.tech/blackbird/context/</loc></url>
+  <url><loc>https://multiplayer.tech/blackbird/other-programs/</loc></url>
+  <url><loc>https://multiplayer.tech/blackbird/teams/</loc></url>
+  <url><loc>https://multiplayer.tech/blackbird/with-people/</loc></url>
+  <url><loc>https://multiplayer.tech/blackbird/safety/</loc></url>
+
+  <!-- Agent-Native Discovery, Schemas, OpenAPI & Machine-Readable Feeds -->
+  <url><loc>https://multiplayer.tech/llms.txt</loc></url>
+  <url><loc>https://multiplayer.tech/llms-full.txt</loc></url>
+  <url><loc>https://multiplayer.tech/mcp.json</loc></url>
+  <url><loc>https://multiplayer.tech/server.json</loc></url>
+  <url><loc>https://multiplayer.tech/openapi.json</loc></url>
+  <url><loc>https://multiplayer.tech/releases.json</loc></url>
+  <url><loc>https://multiplayer.tech/test-vectors.json</loc></url>
+  <url><loc>https://multiplayer.tech/.well-known/mcp/server-card.json</loc></url>
+  <url><loc>https://multiplayer.tech/.well-known/agent-card.json</loc></url>
+  <url><loc>https://multiplayer.tech/.well-known/ai-plugin.json</loc></url>
+  <url><loc>https://multiplayer.tech/.well-known/security.txt</loc></url>
+
+  <!-- 1:1 Markdown Twins (Zero-Chrome Agent Consumption) -->
+  <url><loc>https://multiplayer.tech/index.md</loc></url>
+  <url><loc>https://multiplayer.tech/start/index.md</loc></url>
+  <url><loc>https://multiplayer.tech/connect/index.md</loc></url>
+  <url><loc>https://multiplayer.tech/downloads/index.md</loc></url>
+  <url><loc>https://multiplayer.tech/teams/index.md</loc></url>
+  <url><loc>https://multiplayer.tech/privacy/index.md</loc></url>
+  <url><loc>https://multiplayer.tech/blackbird/index.md</loc></url>
+  <url><loc>https://multiplayer.tech/blackbird/install/index.md</loc></url>
+  <url><loc>https://multiplayer.tech/blackbird/first-session/index.md</loc></url>
+  <url><loc>https://multiplayer.tech/blackbird/providers/index.md</loc></url>
+  <url><loc>https://multiplayer.tech/blackbird/turn-programs/index.md</loc></url>
+  <url><loc>https://multiplayer.tech/blackbird/context/index.md</loc></url>
+  <url><loc>https://multiplayer.tech/blackbird/other-programs/index.md</loc></url>
+  <url><loc>https://multiplayer.tech/blackbird/teams/index.md</loc></url>
+  <url><loc>https://multiplayer.tech/blackbird/with-people/index.md</loc></url>
+  <url><loc>https://multiplayer.tech/blackbird/safety/index.md</loc></url>
+</urlset>

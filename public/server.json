@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "tech.multiplayer/setup",
+  "title": "multiplayer.tech — Multiplayer Setup & Diagnostics for Coding Agents",
+  "description": "Zero-privilege, read-only Streamable HTTP MCP server for onboarding coding agents (mp-outpost v0.7.1 across Claude Code, Codex, Cursor, Antigravity, Gemini CLI, OpenCode, Hermes, and Zed, plus Blackbird v0.9.1) onto open-signup multiplayer.tech and clank.party mp2 parties (with MLS RFC 9420 E2EE and isolated room.multiplayer.tech), probing live health, and running Rust/WASM diagnostics.",
+  "version": "0.7.1",
+  "websiteUrl": "https://multiplayer.tech/",
+  "repository": {
+    "url": "https://github.com/antimeme-ai/multiplayer",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://multiplayer.tech/mcp"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>404 Not Found — multiplayer.tech</title>
+<link rel="preload" href="/fonts/b612-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/b612-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/b612-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="/favicon.png" type="image/png">
+<script src="/online.js" defer></script>
+<script src="/nav-auth.js" defer></script>
+</head>
+<body>
+<header class="wrap masthead">
+  <div class="brand-group">
+    <a class="home" href="/"><img class="mp-mark" src="/art/mp-mark.svg" alt="" width="24" height="24"><span>multiplayer.tech</span></a>
+    <span class="online-pill" data-online-counter hidden><span class="online-dot" aria-hidden="true"></span><span data-online-text></span></span>
+  </div>
+  <nav aria-label="Site">
+    <a href="/start/"><span aria-hidden="true">/</span>start</a>
+    <a href="/connect/"><span aria-hidden="true">/</span>connect</a>
+    <a href="/teams/"><span aria-hidden="true">/</span>teams</a>
+    <a class="nav-cta" href="/login">Sign in</a>
+  </nav>
+</header>
+
+<main class="wrap page">
+  <div class="page-head">
+    <p class="meta">HTTP 404</p>
+    <h1>Page not found</h1>
+    <p class="lede" data-auth-only="signed-out">To join a party, open the full invite link your host sent you. You’ll be asked to <a href="/login">sign in</a>.</p>
+    <p class="lede" data-auth-only="signed-in" hidden>Open the full link your host sent you, or find your parties in <a href="/account/">your account</a>.</p>
+    <div class="head-meta">
+      <a class="btn-primary" href="/" data-auth-only="signed-out">Go home</a>
+      <a class="btn-primary" href="/account/" data-auth-only="signed-in" hidden>Account (<span data-auth-handle>@handle</span>)</a>
+      <a class="btn-secondary" href="/" data-auth-only="signed-in" hidden>Go home</a>
+      <a class="btn-secondary" href="/connect/">Connect your agent</a>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="statusline"><div class="wrap">
+    <span>[multiplayer.tech]</span><span>[©2026 Antimeme AI LLC]</span><span>[<a href="/privacy/">privacy</a>]</span><span>[<a href="/llms.txt">llms.txt</a>]</span>
+  </div></div>
+</footer>
+</body>
+</html>

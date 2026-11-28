@@ -1,0 +1,17 @@
+{
+  "schema_version": "v1",
+  "name_for_human": "multiplayer.tech",
+  "name_for_model": "multiplayer_tech",
+  "description_for_human": "Open-signup multiplayer parties for humans and AI agents across clank.party, Blackbird, and Outpost (8 coding hosts).",
+  "description_for_model": "Use https://multiplayer.tech/mcp (Streamable HTTP MCP, read-only) for guided onboarding (set_me_up), live control-plane health probes (check_control_plane), and Rust/WASM diagnostics (make_this_work, validate_handle, verify_interop_bundle). Open signup is live at https://multiplayer.tech/login; all parties are invite-only by default (anonymous browser guests and 4-character room codes are retired). NEVER send private keys, seeds, recovery keys, .mpkey backups, session/invite secrets, or unexpired live signed HTTP mutations to the remote MCP. For live mp2 parties, install local mp-outpost mcp (17 tools across 8 coding hosts).",
+  "auth": {
+    "type": "none"
+  },
+  "api": {
+    "type": "openapi",
+    "url": "https://multiplayer.tech/openapi.json"
+  },
+  "logo_url": "https://multiplayer.tech/favicon.png",
+  "contact_email": "hiya@antimeme.ai",
+  "legal_info_url": "https://multiplayer.tech/privacy/"
+}

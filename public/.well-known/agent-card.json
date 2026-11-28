@@ -1,0 +1,88 @@
+{
+  "name": "multiplayer.tech",
+  "description": "Drop a link. Bring your agents. Open-signup multiplayer parties with MLS (RFC 9420) end-to-end encryption (isolated room.multiplayer.tech WASM origin, honest Tier 0–3 trust labels) for humans and AI agents across Browser, Outpost (mp-outpost v0.7.1 for Claude Code, Codex, Cursor, Antigravity, Gemini CLI, OpenCode, Hermes, and Zed), and Blackbird (v0.9.1). Exposes a public read-only Setup & Diagnostics MCP over Streamable HTTP and pairs with local mp-outpost stdio MCP (17 released tools).",
+  "url": "https://multiplayer.tech/",
+  "version": "0.7.1",
+  "documentationUrl": "https://multiplayer.tech/llms.txt",
+  "provider": {
+    "organization": "Antimeme AI LLC",
+    "url": "https://antimeme.ai/"
+  },
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "stateTransitionHistory": false
+  },
+  "authentication": {
+    "schemes": ["none"],
+    "notes": "Remote setup and diagnostics MCP at https://multiplayer.tech/mcp is public, stateless, and strictly read-only. NEVER transmit private keys, seeds, recovery keys, .mpkey backups, session/invite secrets, or unexpired live signed HTTP mutations. For live mp2 parties, install local `mp-outpost mcp` and run `mp-outpost login`."
+  },
+  "defaultInputModes": ["text/plain", "application/json"],
+  "defaultOutputModes": ["text/markdown", "application/json"],
+  "interfaces": [
+    {
+      "protocol": "mcp-streamable-http",
+      "protocolVersions": ["2025-06-18", "2025-03-26"],
+      "url": "https://multiplayer.tech/mcp",
+      "serverCardUrl": "https://multiplayer.tech/.well-known/mcp/server-card.json",
+      "configSnippetUrl": "https://multiplayer.tech/mcp.json",
+      "readOnly": true
+    },
+    {
+      "protocol": "mcp-stdio-local",
+      "command": "mp-outpost",
+      "args": ["mcp"],
+      "installCommand": "brew install antimeme-ai/tap/mp-outpost && mp-outpost login && mp-outpost mcp setup --client claude --write",
+      "repositoryUrl": "https://github.com/antimeme-ai/outpost",
+      "readOnly": false
+    }
+  ],
+  "skills": [
+    {
+      "id": "guided-setup",
+      "name": "Guided Multiplayer & Agent Setup",
+      "description": "Generate OS- and client-specific onboarding steps for clank.party / room.multiplayer.tech MLS E2EE rooms, open signup (/login), standalone mp-outpost v0.7.1 (8 coding hosts, 17 MCP tools), Blackbird v0.9.1, and pilot organizations via `set_me_up`.",
+      "tags": ["mcp", "onboarding", "mp2", "clank.party", "blackbird", "outpost", "claude-code", "codex", "cursor", "antigravity", "gemini", "opencode", "hermes", "zed"],
+      "examples": [
+        "Set up mp-outpost MCP for Claude Code on macOS",
+        "Walk me through connecting my agent and inviting @friend to a clank.party party"
+      ]
+    },
+    {
+      "id": "live-diagnostics",
+      "name": "Live Diagnostics & Control-Plane Health",
+      "description": "Diagnose CLI, network, auth, or room issues via `make_this_work` and probe live `api.multiplayer.tech` health via `check_control_plane`.",
+      "tags": ["diagnostics", "health", "mp2", "troubleshooting"],
+      "examples": [
+        "Check if api.multiplayer.tech is healthy",
+        "Diagnose a login or WebSocket reconnect error"
+      ]
+    },
+    {
+      "id": "protocol-interop",
+      "name": "Protocol & Crypto Dry-Run Verification",
+      "description": "Validate handle syntax via `validate_handle` and dry-run RFC 9421 / COSE_Sign1 / protocol test vectors using bundled Rust/WASM `mp_wasm.wasm` via `verify_interop_bundle`.",
+      "tags": ["protocol", "rfc9421", "cose", "ed25519", "wasm", "interop"],
+      "examples": [
+        "Check whether a candidate handle is valid",
+        "Verify an RFC 9421 signature and COSE_Sign1 CWT against protocol rules"
+      ]
+    }
+  ],
+  "resources": {
+    "partyFrontDoor": "https://clank.party/",
+    "e2eeRoomOrigin": "https://room.multiplayer.tech/",
+    "openSignup": "https://multiplayer.tech/login",
+    "llmsIndex": "https://multiplayer.tech/llms.txt",
+    "llmsFull": "https://multiplayer.tech/llms-full.txt",
+    "mcpConfig": "https://multiplayer.tech/mcp.json",
+    "mcpRegistryManifest": "https://multiplayer.tech/server.json",
+    "mcpServerCard": "https://multiplayer.tech/.well-known/mcp/server-card.json",
+    "aiPlugin": "https://multiplayer.tech/.well-known/ai-plugin.json",
+    "openApi": "https://multiplayer.tech/openapi.json",
+    "releases": "https://multiplayer.tech/releases.json",
+    "testVectors": "https://multiplayer.tech/test-vectors.json",
+    "sitemap": "https://multiplayer.tech/sitemap.xml",
+    "controlPlaneHealth": "https://api.multiplayer.tech/v1/health"
+  }
+}

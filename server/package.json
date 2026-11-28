@@ -1,0 +1,30 @@
+{
+  "name": "multiplayer-api",
+  "version": "0.1.0",
+  "license": "MIT OR Apache-2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:wasm": "RUSTFLAGS=\"-C debuginfo=0 -C strip=symbols --remap-path-prefix=$HOME=/home --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo --remap-path-prefix=${RUSTUP_HOME:-$HOME/.rustup}=/rustup --remap-path-prefix=$(cd .. && pwd)=/mp ${RUSTFLAGS:-}\" cargo build -p mp-wasm --target wasm32-unknown-unknown --release && mkdir -p src/wasm && cp ../target/wasm32-unknown-unknown/release/mp_wasm.wasm src/wasm/mp_wasm.wasm",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:mcp": "vitest run --config vitest.mcp.config.ts",
+    "test:relay": "vitest run --config vitest.relay.config.ts",
+    "test:monitor": "vitest run --config vitest.monitor.config.ts",
+    "migrate:remote": "wrangler d1 migrations apply multiplayer-control --remote --force",
+    "deploy": "npm run build:wasm && wrangler deploy",
+    "deploy:api:safe": "npm run build:wasm && npm run migrate:remote && npm run deploy",
+    "deploy:mcp": "npm run build:wasm && wrangler deploy --config wrangler.mcp.jsonc",
+    "deploy:relay": "npm run build:wasm && wrangler deploy --config wrangler.relay.jsonc",
+    "deploy:portal": "wrangler deploy --config wrangler.portal.jsonc",
+    "deploy:monitor": "wrangler deploy --config wrangler.monitor.jsonc",
+    "deploy:portal:safe": "npm run build:wasm && npm run migrate:remote && npm run deploy && npm run deploy:portal"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-pool-workers": "^0.23.0",
+    "@cloudflare/workers-types": "^5.20261123.1",
+    "typescript": "^5.8.0",
+    "vitest": "^4.1.0",
+    "wrangler": "^4.166.0"
+  }
+}
